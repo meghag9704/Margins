@@ -1,0 +1,39 @@
+name: Beta feedback
+description: Tell us how Margins went after a week of use.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for testing. Please describe kinds of things, not the private content itself."
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Which setup did you use?
+      options: [Mac connector, Windows connector, Google Docs, iPhone shortcuts]
+    validations: { required: true }
+  - type: textarea
+    id: hid
+    attributes:
+      label: What kinds of things did you hide, and why?
+  - type: textarea
+    id: answers
+    attributes:
+      label: Did hiding change what you asked, or how good the answers were?
+  - type: textarea
+    id: kept
+    attributes:
+      label: Did you keep anything? What made it worth keeping?
+  - type: textarea
+    id: friction
+    attributes:
+      label: Where did Margins get in the way?
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you keep using it?
+      options: ["Yes", "Maybe", "No"]
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?

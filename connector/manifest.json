@@ -1,0 +1,48 @@
+{
+  "manifest_version": "0.2",
+  "name": "margins",
+  "display_name": "Margins",
+  "version": "0.3.0",
+  "description": "Share your notes with Claude without the parts after //. Keep what's useful back in your notes.",
+  "long_description": "Margins reads notes from one Apple Notes folder and/or one markdown folder. Lines starting with //, and anything after // on a line, are removed on your Mac before Claude sees the note. Say \"keep that\" and the exact words go into a Kept note and the end of the source note. Ask \"what did you send?\" to see the context sent, word for word. No account, no server, no network.",
+  "author": { "name": "Megha Goel" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "MARGINS_NOTES_FOLDER": "${user_config.apple_notes_folder}",
+        "MARGINS_MD_FOLDER": "${user_config.markdown_folder}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "margins_list_notes", "description": "List the notes Margins can share" },
+    { "name": "margins_read_note", "description": "Read a note with the // parts removed" },
+    { "name": "margins_keep", "description": "Save chosen words from an answer into your notes" },
+    { "name": "margins_show_sent", "description": "Show exactly what was sent to Claude" }
+  ],
+  "user_config": {
+    "apple_notes_folder": {
+      "type": "string",
+      "title": "Apple Notes folder",
+      "description": "Margins only reads notes in this folder. Leave empty to skip Apple Notes.",
+      "default": "Margins",
+      "required": false
+    },
+    "markdown_folder": {
+      "type": "directory",
+      "title": "Markdown folder (optional)",
+      "description": "A folder of .md or .txt files, such as an Obsidian vault.",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": { "node": ">=16.0.0" }
+  },
+  "keywords": ["notes", "privacy", "apple notes", "markdown", "obsidian"],
+  "license": "MIT"
+}

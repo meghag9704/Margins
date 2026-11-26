@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Margins</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow reading column; the demo breaks out to two panes. Margin dots sit in a left gutter, like notes in a book's margin. Single light theme by choice. */
+:root{
+  --paper:#ffffff;
+  --ink:#111111;
+  --quiet:#6b6b6b;
+  --faint:#b9b9b9;
+  --rule:#e6e6e6;
+  --mark:#fff3a3;
+  --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:960px;margin:0 auto}
+.col{max-width:640px}
+header{padding-block:56px 32px;display:grid;gap:16px}
+.brand{font-size:15px;font-weight:700;letter-spacing:.02em}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.04;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{font-size:19px;color:var(--ink);margin:0;max-width:34em}
+.lede span{color:var(--quiet)}
+h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h3{font-size:16px;font-weight:700;margin:0}
+p{margin:0}
+.muted{color:var(--quiet)}
+section{padding-block:48px;border-top:1px solid var(--rule);display:grid;gap:24px}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+code{font-family:var(--font);font-weight:700;background:var(--mark);padding:0 3px;border-radius:2px}
+
+/* demo */
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.demo{grid-template-columns:1fr}}
+.pane{border:1px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:320px}
+.pane-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.pane-h .label{color:var(--ink)}
+.count{font-size:13px;color:var(--quiet)}
+textarea{font:inherit;font-size:15px;line-height:1.6;border:0;resize:vertical;padding:14px;width:100%;min-height:290px;color:var(--ink);background:var(--paper);outline:none}
+textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.sees{padding:14px 14px 14px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.ln{display:grid;grid-template-columns:28px 1fr;align-items:start;min-height:24px}
+.dot{width:8px;height:8px;border-radius:50%;margin:8px auto 0;border:1.5px solid var(--ink)}
+.dot.vis{background:var(--ink)}
+.dot.part{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.dot.hid{background:transparent;border-color:var(--faint)}
+.ln .gone{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+.gh{color:var(--ink);font-weight:700}
+.toggle{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.key{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--quiet)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key .dot{margin:0}
+
+/* rule */
+.rules{display:grid;gap:12px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-block:12px;border-bottom:1px solid var(--rule)}
+.rule:last-child{border-bottom:0}
+@media (max-width:560px){.rule{grid-template-columns:1fr;gap:4px}}
+.rule .in{overflow-wrap:anywhere}
+.rule .out{color:var(--quiet);overflow-wrap:anywhere}
+
+/* chat */
+.chat{display:grid;gap:12px;max-width:640px}
+.msg{padding:12px 16px;border-radius:14px;max-width:85%;font-size:15px}
+.me{justify-self:end;background:#f2f2f2}
+.ai{justify-self:start;border:1px solid var(--rule)}
+.ai ul{margin:6px 0 0;padding-left:20px}
+.ai .kept{background:var(--mark)}
+.tool{justify-self:start;font-size:13px;color:var(--quiet);padding-left:4px}
+.note{border:1px solid var(--ink);border-radius:6px;padding:16px;max-width:640px;display:grid;gap:8px}
+.note .meta{font-size:13px;color:var(--quiet)}
+.note .q{font-weight:700}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+.step{display:grid;gap:6px;align-content:start}
+.step .say{font-size:14px;color:var(--quiet)}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+
+footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;color:var(--quiet);display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){.sees .ln{transition:color .15s}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Margins</div>
+    <h1>Decide what the AI sees from your notes.</h1>
+    <p class="lede">Mark the private parts your own way, like <code>//</code> or a highlight color, and they stay on your device. Ask Claude about the rest. Keep the useful parts of the answer back in your notes. <span>No new app, no account, no API key.</span></p>
+  </header>
+
+  <section aria-labelledby="try">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="try">Try it</div>
+      <h2>Edit the note. The right side is all Claude gets.</h2>
+    </div>
+    <div class="demo">
+      <div class="pane">
+        <div class="pane-h"><span class="label">Your note</span><span class="count">Editable</span></div>
+        <textarea id="note" aria-label="Your note" spellcheck="false"></textarea>
+      </div>
+      <div class="pane" aria-live="polite">
+        <div class="pane-h"><span class="label">What Claude sees</span><span class="count" id="count"></span></div>
+        <div class="sees" id="sees"></div>
+      </div>
+    </div>
+    <div class="toggle" role="group" aria-label="View">
+      <button id="v-clean" aria-pressed="true">Show what's sent</button>
+      <button id="v-diff" aria-pressed="false">Show what's removed</button>
+    </div>
+    <div class="key">
+      <span><i class="dot vis"></i>Sent</span>
+      <span><i class="dot part"></i>Partly hidden</span>
+      <span><i class="dot hid"></i>Hidden</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="rule">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="rule">The rule</div>
+      <h2>The default is one symbol. You can pick your own.</h2>
+    </div>
+    <div class="rules col">
+      <div class="rule"><div class="in">// my budget is tight this month</div><div class="out">Whole line hidden</div></div>
+      <div class="rule"><div class="in">Hotel in Kyoto, 4 nights // ask Priya first</div><div class="out">Claude sees "Hotel in Kyoto, 4 nights"</div></div>
+      <div class="rule"><div class="in">https://example.com/ryokan</div><div class="out">Links come through whole</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="use">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="use">In Claude</div>
+      <h2>You keep using Claude the way you already do.</h2>
+      <p class="muted">An example conversation in the Claude desktop app, with Margins on.</p>
+    </div>
+    <div class="chat">
+      <div class="msg me">Use my Japan trip note. What am I missing?</div>
+      <div class="tool">Margins read “Japan trip”, 3 private parts removed</div>
+      <div class="msg ai">A few gaps:
+        <ul>
+          <li>No rail pass yet. For Tokyo to Kyoto and back, check whether a pass beats two single tickets.</li>
+          <li class="kept">Book the cooking class early. The small ones fill up two to three weeks out.</li>
+          <li>Nothing planned for the last day, near the airport.</li>
+        </ul>
+      </div>
+      <div class="msg me">Keep the cooking class one.</div>
+      <div class="msg ai">Kept. Saved to your Kept note and the end of “Japan trip”.</div>
+      <div class="msg me">What did you send?</div>
+      <div class="msg ai">The note, word for word, without the three parts you hid. It's also in your log, on your Mac.</div>
+    </div>
+    <div class="note" aria-label="Kept note">
+      <div class="label" style="color:var(--ink)">Kept</div>
+      <div class="meta"><span class="q">AI · Nov 16</span> · what am I missing · from “Japan trip”</div>
+      <div><mark style="background:var(--mark);color:var(--ink)">Book the cooking class early. The small ones fill up two to three weeks out.</mark></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="how">How it works</div>
+      <h2>Four things, in your notes and in your chat.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Hide</h3><p>Mark it your way: <code>//</code>, your own marker, or in Google Docs a highlight or color.</p><p class="say">Removed on your computer, before the AI reads it.</p></div>
+      <div class="step"><h3>Ask</h3><p>Name the note in Claude and ask your question.</p><p class="say">“Use my trip note…”</p></div>
+      <div class="step"><h3>Keep</h3><p>Say which part of the answer to keep.</p><p class="say">“Keep the second point.”</p></div>
+      <div class="step"><h3>Check</h3><p>Ask what was sent, and see it word for word.</p><p class="say">“What did you send?”</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="trust">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="trust">What it promises</div>
+      <h2>Margins controls what goes in, not what happens after.</h2>
+    </div>
+    <div class="tbl col">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Promises</td><td>Text after <code>//</code> never reaches Claude through Margins. It reads only the folder you pick. Nothing goes to a server.</td></tr>
+          <tr><td>Can't promise</td><td>Anything that reaches Claude another way, such as another notes connector, an attached file or a pasted note. And once text is sent, it follows Claude's own settings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="where">
+    <div class="col" style="display:grid;gap:8px">
+      <div class="label" id="where">Where it runs</div>
+      <h2>Public beta, December 2026.</h2>
+    </div>
+    <div class="tbl col">
+      <table>
+        <thead><tr><th scope="col">Where</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Mac</td><td>A connector for the Claude desktop app. Reads Apple Notes, Obsidian or a folder of notes.</td><td>Beta</td></tr>
+          <tr><td>Windows</td><td>The same connector. Reads Obsidian or a folder of notes.</td><td>Beta</td></tr>
+          <tr><td>Google Docs</td><td>A sidebar. Highlights, text colors and strikethrough can mark private parts too. Works with any AI.</td><td>Beta</td></tr>
+          <tr><td>iPhone</td><td>Two share-sheet shortcuts, Ask and Keep. Work with Claude, ChatGPT, Gemini or Copilot.</td><td>Beta</td></tr>
+          <tr><td>Browser</td><td>An extension for claude.ai, ChatGPT and Gemini.</td><td>Later</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="col"><a class="gh" href="REPO_URL">Get Margins on GitHub</a>. It's free and open source.</p>
+  </section>
+
+  <footer><span>Margins, by Megha Goel</span><span>Beta, December 2026 · MIT license</span></footer>
+</div>
+
+<script>
+(function(){
+  var SAMPLE = "Japan trip\nFlights booked for March 3\n// budget is tight because of rent\nHotel in Kyoto, 4 nights // ask Priya about her friend\nSee https://example.com/ryokan for the ryokan\nWant: temples, a cooking class\n// don't tell mom the dates yet";
+  var note = document.getElementById("note"), sees = document.getElementById("sees"), count = document.getElementById("count");
+  var bClean = document.getElementById("v-clean"), bDiff = document.getElementById("v-diff");
+  var mode = "clean";
+  function mark(line){ var m = /(^|[^:])\/\//.exec(line); return m ? m.index + m[1].length : -1; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function render(){
+    var lines = note.value.replace(/\r\n?/g, "\n").split("\n"), hidden = 0, shown = 0;
+    sees.textContent = "";
+    lines.forEach(function(line){
+      var i = mark(line), kind = "vis", keep = line, gone = "";
+      if (i >= 0){ hidden++; keep = line.slice(0, i).replace(/\s+$/, ""); gone = line.slice(i); kind = keep.trim() ? "part" : "hid"; }
+      if (mode === "clean" && kind === "hid") return;
+      if (mode === "clean" && !line.trim()) return;
+      var row = el("div", "ln"), dot = el("i", "dot " + kind), txt = el("div");
+      if (kind !== "hid") { txt.appendChild(document.createTextNode(keep)); shown++; }
+      if (mode === "diff" && gone){ if (kind === "part") txt.appendChild(document.createTextNode(" ")); txt.appendChild(el("span", "gone", gone)); }
+      row.appendChild(dot); row.appendChild(txt); sees.appendChild(row);
+    });
+    if (!sees.childNodes.length) sees.appendChild(el("div", "muted", "Nothing to send."));
+    count.textContent = hidden === 0 ? "Nothing hidden" : hidden + (hidden === 1 ? " part hidden" : " parts hidden");
+  }
+  function setMode(m){ mode = m; bClean.setAttribute("aria-pressed", m === "clean"); bDiff.setAttribute("aria-pressed", m === "diff"); render(); }
+  var saved = null; try { saved = localStorage.getItem("margins_demo"); } catch (e) {}
+  note.value = saved || SAMPLE;
+  note.addEventListener("input", function(){ render(); try { localStorage.setItem("margins_demo", note.value); } catch (e) {} });
+  bClean.addEventListener("click", function(){ setMode("clean"); });
+  bDiff.addEventListener("click", function(){ setMode("diff"); });
+  render();
+})();
+</script>
+
+</body>
+</html>

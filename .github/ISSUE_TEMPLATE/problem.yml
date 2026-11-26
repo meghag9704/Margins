@@ -1,0 +1,28 @@
+name: Something broke
+description: Setup failed, or Margins did something it shouldn't.
+title: "Problem: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Setup
+      options: [Mac connector, Windows connector, Google Docs, iPhone shortcuts]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: Include the step number from TESTERS.md if there is one.
+    validations: { required: true }
+  - type: dropdown
+    id: leak
+    attributes:
+      label: Did text you marked private reach the AI?
+      options: ["No", "Yes", "Not sure"]
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: For the connector, paste the last lines of mcp-server-margins.log. Remove anything private first.

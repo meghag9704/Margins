@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+:root{--ink:#111;--quiet:#6b6b6b;--faint:#b9b9b9;--rule:#e6e6e6;--mark:#fff3a3;--paper:#fff;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:var(--font);font-size:13px;line-height:1.45;color:var(--ink);background:var(--paper)}
+nav{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--rule)}
+nav button{border:0;background:none;padding:6px 8px 8px;font:inherit;font-weight:700;color:var(--quiet);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+section{display:grid;gap:10px}
+label.k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+textarea,select,input[type=text]{width:100%;font:inherit;color:var(--ink);border:1px solid var(--ink);border-radius:4px;padding:6px 8px;background:var(--paper)}
+textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:7px 14px;background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:focus-visible,nav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.box{border:1px solid var(--rule);border-radius:4px;padding:8px 8px 8px 0;max-height:280px;overflow:auto}
+.ln{display:grid;grid-template-columns:20px 1fr;min-height:18px}
+.dot{width:7px;height:7px;border-radius:50%;margin:6px auto 0;border:1.5px solid var(--ink)}
+.vis{background:var(--ink)} .part{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)} .hid,.kept{background:transparent;border-color:var(--faint)}
+.gone{color:var(--faint);text-decoration:line-through}
+.muted{color:var(--quiet)}
+.msg{font-size:12px;color:var(--quiet);min-height:16px}
+.sw{display:flex;align-items:center;gap:8px;padding:4px 0}
+.chip{width:16px;height:16px;border-radius:3px;border:1px solid var(--rule);flex:none}
+.sample{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.log{border-top:1px solid var(--rule);padding-top:8px;display:grid;gap:4px}
+.log pre{white-space:pre-wrap;font:inherit;margin:0;background:#fafafa;padding:6px;border-radius:4px;max-height:160px;overflow:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav role="tablist">
+  <button role="tab" data-t="send" aria-selected="true">Send</button>
+  <button role="tab" data-t="keep" aria-selected="false">Keep</button>
+  <button role="tab" data-t="rules" aria-selected="false">Rules</button>
+  <button role="tab" data-t="sent" aria-selected="false">Sent</button>
+</nav>
+
+<section id="send">
+  <div class="row">
+    <label><input type="radio" name="scope" value="doc" checked> Whole doc</label>
+    <label><input type="radio" name="scope" value="selection"> Selected text</label>
+  </div>
+  <label class="k" for="q">Your question</label>
+  <textarea id="q" placeholder="What do you want to ask?"></textarea>
+  <label class="k" for="to">Send to</label>
+  <select id="to">
+    <option value="claude">Claude</option>
+    <option value="chatgpt">ChatGPT</option>
+    <option value="gemini">Gemini</option>
+    <option value="copilot">Copilot</option>
+  </select>
+  <div class="row" style="justify-content:space-between">
+    <label class="k">What the AI sees</label><span class="muted" id="count"></span>
+  </div>
+  <div class="box" id="prev"><span class="muted">Loading…</span></div>
+  <div class="row">
+    <button class="btn" id="refresh">Refresh</button>
+    <label><input type="checkbox" id="showGone"> Show what's removed</label>
+  </div>
+  <a class="btn primary" id="go" href="#" target="_blank" rel="noopener">Copy and open Claude</a>
+  <div class="msg" id="sendMsg"></div>
+</section>
+
+<section id="keep" hidden>
+  <p class="muted" style="margin:0">Copy the part of the answer you want, paste it here, and choose where it goes.</p>
+  <textarea id="kt" style="min-height:140px" placeholder="Paste the part to keep"></textarea>
+  <label class="k" for="kq">What you asked (optional)</label>
+  <input type="text" id="kq">
+  <div class="row">
+    <button class="btn primary" id="keepEnd">Keep at end</button>
+    <button class="btn" id="keepCur">Keep at cursor</button>
+  </div>
+  <div class="msg" id="keepMsg"></div>
+</section>
+
+<section id="rules" hidden>
+  <p class="muted" style="margin:0">Choose what counts as private. These rules apply to all your docs.</p>
+  <label class="k" for="marker">Marker</label>
+  <input type="text" id="marker" placeholder="//">
+  <div class="muted" style="font-size:12px">Everything after this on a line stays out. Leave empty to turn off.</div>
+  <label class="k">Highlights that mean private</label>
+  <div id="hlList"><span class="muted">Loading…</span></div>
+  <label class="k">Text colors that mean private</label>
+  <div id="fgList"></div>
+  <label><input type="checkbox" id="strike"> Struck-through text is private</label>
+  <label><input type="checkbox" id="skipKept"> Don't resend the Kept from AI section</label>
+  <button class="btn primary" id="saveRules">Save rules</button>
+  <div class="msg" id="rulesMsg"></div>
+</section>
+
+<section id="sent" hidden>
+  <p class="muted" style="margin:0">The last few things you sent, word for word. Stored in your Google account, not in the doc.</p>
+  <div id="logList"></div>
+</section>
+
+<script>
+var RULES=null, LAST=null, PREFILL_MAX=6000;
+var TO={
+  claude:{name:"Claude",url:function(m){return "https://claude.ai/new?q="+encodeURIComponent(m)},prefill:true},
+  chatgpt:{name:"ChatGPT",url:function(m){return "https://chatgpt.com/?q="+encodeURIComponent(m)},prefill:true},
+  gemini:{name:"Gemini",url:function(){return "https://gemini.google.com/app"},prefill:false},
+  copilot:{name:"Copilot",url:function(){return "https://copilot.microsoft.com/"},prefill:false}
+};
+function $(id){return document.getElementById(id)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fail(where){return function(e){$(where).textContent=(e&&e.message)||String(e)}}
+
+// tabs
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+  ["send","keep","rules","sent"].forEach(function(t){$(t).hidden=t!==b.dataset.t});
+  if(b.dataset.t==="sent")loadLog(); if(b.dataset.t==="rules")loadRules(); if(b.dataset.t==="send")refresh();
+}});
+
+// send
+function scope(){return document.querySelector("input[name=scope]:checked").value}
+function message(){
+  var q=$("q").value.trim(), notes=LAST?LAST.text:"";
+  return q?q+"\n\nMy notes:\n"+notes:"Here are my notes:\n"+notes;
+}
+function renderPrev(){
+  var box=$("prev"); box.textContent="";
+  if(!LAST){return}
+  var showGone=$("showGone").checked;
+  LAST.lines.forEach(function(l){
+    if(!showGone&&(l.kind==="hid"||l.kind==="kept"))return;
+    if(!showGone&&!l.shown.trim())return;
+    var row=el("div","ln"), txt=el("div");
+    row.appendChild(el("i","dot "+l.kind));
+    if(l.shown)txt.appendChild(document.createTextNode(l.shown));
+    if(showGone&&l.gone){if(l.shown)txt.appendChild(document.createTextNode(" "));txt.appendChild(el("span","gone",l.gone))}
+    row.appendChild(txt); box.appendChild(row);
+  });
+  if(!box.childNodes.length)box.appendChild(el("span","muted","Nothing to send."));
+  $("count").textContent=(LAST.usedSelection?"Selection · ":"")+(LAST.hidden?LAST.hidden+(LAST.hidden===1?" part hidden":" parts hidden"):"Nothing hidden");
+  updateGo();
+}
+function updateGo(){
+  var t=TO[$("to").value], m=message(), go=$("go");
+  var pre=t.prefill&&m.length<=PREFILL_MAX;
+  go.href=pre?t.url(m):t.url("");
+  go.textContent="Copy and open "+t.name;
+  $("sendMsg").textContent=pre?"":"The message is copied. Paste it into "+t.name+".";
+}
+function refresh(){
+  $("prev").innerHTML='<span class="muted">Reading the doc…</span>';
+  google.script.run.withSuccessHandler(function(r){LAST=r;renderPrev()}).withFailureHandler(fail("sendMsg")).preview(scope(),null);
+}
+function copyText(s){
+  var ta=el("textarea");ta.value=s;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(s).catch(function(){})}
+  return ok;
+}
+$("go").onclick=function(){
+  if(!LAST){return false}
+  var m=message(), t=$("to").value;
+  copyText(m);
+  google.script.run.logSent({doc:LAST.title,to:TO[t].name,q:$("q").value.trim(),hidden:LAST.hidden,text:m});
+  $("sendMsg").textContent="Copied. "+(TO[t].prefill&&m.length<=PREFILL_MAX?TO[t].name+" should open with it filled in.":"Paste it into "+TO[t].name+".");
+  $("kq").value=$("q").value.trim();
+  return true;
+};
+$("refresh").onclick=refresh;
+$("showGone").onchange=renderPrev;
+$("to").onchange=updateGo;
+$("q").oninput=function(){if(LAST)updateGo()};
+document.querySelectorAll("input[name=scope]").forEach(function(r){r.onchange=refresh});
+
+// keep
+function doKeep(where){
+  $("keepMsg").textContent="Saving…";
+  google.script.run.withSuccessHandler(function(m){$("keepMsg").textContent=m;$("kt").value=""}).withFailureHandler(fail("keepMsg")).keep($("kt").value,$("kq").value.trim(),where);
+}
+$("keepEnd").onclick=function(){doKeep("end")};
+$("keepCur").onclick=function(){doKeep("cursor")};
+
+// rules
+function swatchList(id,items,chosen,kind){
+  var box=$(id);box.textContent="";
+  var all={};items.forEach(function(i){all[i.color]=i});
+  chosen.forEach(function(c){if(!all[c])all[c]={color:c,sample:"(not in this doc)",count:0}});
+  var keys=Object.keys(all);
+  if(!keys.length){box.appendChild(el("div","muted","None used in this doc yet."));return}
+  keys.forEach(function(k){
+    var i=all[k], row=el("label","sw"), cb=el("input"); cb.type="checkbox"; cb.value=k; cb.dataset.kind=kind; cb.checked=chosen.indexOf(k)>=0;
+    var chip=el("span","chip"); chip.style.background=kind==="hl"?k:"#fff";
+    var s=el("span","sample",i.sample); if(kind==="fg")s.style.color=k; if(kind==="hl")s.style.background=k;
+    row.appendChild(cb);row.appendChild(chip);row.appendChild(s);box.appendChild(row);
+  });
+}
+function loadRules(){
+  google.script.run.withSuccessHandler(function(r){
+    RULES=r; $("marker").value=r.marker||""; $("strike").checked=!!r.strikethrough; $("skipKept").checked=r.skipKept!==false;
+    google.script.run.withSuccessHandler(function(c){swatchList("hlList",c.highlights,r.highlights,"hl");swatchList("fgList",c.textColors,r.textColors,"fg")}).withFailureHandler(fail("rulesMsg")).scanColors();
+  }).withFailureHandler(fail("rulesMsg")).getRules();
+}
+$("saveRules").onclick=function(){
+  var r={marker:$("marker").value.trim(),strikethrough:$("strike").checked,skipKept:$("skipKept").checked,
+    highlights:[].map.call(document.querySelectorAll("input[data-kind=hl]:checked"),function(c){return c.value}),
+    textColors:[].map.call(document.querySelectorAll("input[data-kind=fg]:checked"),function(c){return c.value})};
+  google.script.run.withSuccessHandler(function(s){RULES=s;$("rulesMsg").textContent="Saved. They apply to all your docs.";}).withFailureHandler(fail("rulesMsg")).saveRules(r);
+};
+
+// sent log
+function loadLog(){
+  google.script.run.withSuccessHandler(function(log){
+    var box=$("logList");box.textContent="";
+    if(!log.length){box.appendChild(el("div","muted","Nothing sent yet."));return}
+    log.forEach(function(e){
+      var d=el("div","log");
+      d.appendChild(el("div","muted",new Date(e.at).toLocaleString()+" · "+e.doc+" · to "+e.to+" · "+(e.hidden||0)+" hidden"));
+      d.appendChild(el("pre",null,e.text));
+      box.appendChild(d);
+    });
+  }).withFailureHandler(fail("logList")).getLog();
+}
+
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Margins
+
+Decide what an AI sees from your notes.
+
+Mark the private parts of your notes in your own way: `//`, a highlight color, red text, whatever you already use. Margins strips them out on your own computer before Claude (or ChatGPT, Gemini, Copilot) sees anything. Afterwards, keep the useful parts of the answer back in your notes, and check exactly what was sent.
+
+There's no account, no server and no API key. You keep using your AI assistant the way you already do.
+
+**Status: public beta, December 2026.** It works, but expect rough edges. Please [tell us what breaks](../../issues/new/choose).
+
+## What it does
+
+| | |
+| --- | --- |
+| **Hide** | Everything after your marker on a line stays on your computer. `//` is the default, and you can choose another. In Google Docs, highlights, text colors and strikethrough can count as private too |
+| **Ask** | Ask about a note the way you normally would |
+| **Keep** | Say "keep that" (or paste it in Google Docs) and the exact words go back into your notes, labeled as from AI |
+| **Check** | Ask "what did you send?" to see what went out, word for word |
+
+## Pick your setup
+
+| You use | Install | Guide |
+| --- | --- | --- |
+| Claude desktop app on a **Mac**, with Apple Notes, Obsidian or a folder of notes | `connector/install-mac.command` | [connector](connector/README.md) |
+| Claude desktop app on **Windows**, with Obsidian or a folder of notes | `connector/install-windows.bat` | [connector](connector/README.md) |
+| **Google Docs**, with any AI | Paste four files into Apps Script | [google-docs](google-docs/README.md) |
+| **iPhone**, with any AI | Two Shortcuts | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
+
+Testing the beta? Start with [TESTERS.md](TESTERS.md).
+
+## What Margins can and can't promise
+
+It can promise:
+- Text you marked private never reaches the AI **through Margins**.
+- It reads only the folder or doc you point it at.
+- Nothing goes to a Margins server, because there isn't one.
+
+It can't promise:
+- Protection for anything that reaches the AI another way, such as another notes connector, an attached file, or a pasted note.
+- Anything about what happens after the text is sent. From then on, the AI company's own settings apply.
+
+More in [PRIVACY.md](PRIVACY.md).
+
+## Repo layout
+
+```
+connector/     Claude desktop connector and skill (Mac and Windows)
+google-docs/   Google Docs sidebar (Apps Script)
+docs/          the Margins website (index.html) and the iPhone guide
+```
+
+## Website
+
+`docs/index.html` is the Margins website. To put it online for free, go to **Settings › Pages** in this repo, choose **Deploy from a branch**, then `main` and `/docs`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Made by Megha Goel.
