@@ -6,37 +6,56 @@
 <title>Margins</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: one narrow reading column; the demo breaks out to two panes. Margin dots sit in a left gutter, like notes in a book's margin. Single light theme by choice. */
+/* Layout: one reading column with two tabs (About, Install). Install steps pair text with a drawn screen. Single light theme by choice: white, black, one yellow. */
 :root{
   --paper:#ffffff;
   --ink:#111111;
   --quiet:#6b6b6b;
   --faint:#b9b9b9;
   --rule:#e6e6e6;
+  --tint:#f5f5f5;
   --mark:#fff3a3;
   --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
-*{box-sizing:border-box}
 html,body{margin:0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
 .wrap{max-width:960px;margin:0 auto}
 .col{max-width:640px}
-header{padding-block:56px 32px;display:grid;gap:16px}
-.brand{font-size:15px;font-weight:700;letter-spacing:.02em}
-h1{font-size:clamp(34px,6vw,56px);line-height:1.04;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
-.lede{font-size:19px;color:var(--ink);margin:0;max-width:34em}
-.lede span{color:var(--quiet)}
-h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
-h3{font-size:16px;font-weight:700;margin:0}
 p{margin:0}
 .muted{color:var(--quiet)}
-section{padding-block:48px;border-top:1px solid var(--rule);display:grid;gap:24px}
-.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
 code{font-family:var(--font);font-weight:700;background:var(--mark);padding:0 3px;border-radius:2px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.04;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;font-weight:700;margin:0}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+a{color:var(--ink)}
+
+/* top bar + tabs */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.brand{font-size:15px;font-weight:700;letter-spacing:.02em}
+.tabs{display:flex;gap:4px}
+.tabs a{font-size:15px;font-weight:700;text-decoration:none;color:var(--quiet);padding:6px 12px;border-radius:999px}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.tabs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+header{padding-block:48px 32px;display:grid;gap:16px}
+.lede{font-size:19px;margin:0;max-width:34em}
+.lede span{color:var(--quiet)}
+section{padding-block:48px;border-top:1px solid var(--rule);display:grid;gap:24px}
+.head{display:grid;gap:8px;max-width:640px}
+
+/* buttons */
+button,.btn{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button[aria-pressed="true"],.btn.dark{background:var(--ink);color:var(--paper)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* demo */
+.markerRow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.markerRow input{font:inherit;font-weight:700;width:120px;border:1px solid var(--ink);border-radius:4px;padding:6px 10px;background:var(--mark)}
 .demo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:720px){.demo{grid-template-columns:1fr}}
 .pane{border:1px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:320px}
@@ -47,22 +66,18 @@ textarea{font:inherit;font-size:15px;line-height:1.6;border:0;resize:vertical;pa
 textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .sees{padding:14px 14px 14px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .ln{display:grid;grid-template-columns:28px 1fr;align-items:start;min-height:24px}
-.dot{width:8px;height:8px;border-radius:50%;margin:8px auto 0;border:1.5px solid var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;margin:8px auto 0;border:1.5px solid var(--ink);display:inline-block}
 .dot.vis{background:var(--ink)}
 .dot.part{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
 .dot.hid{background:transparent;border-color:var(--faint)}
 .ln .gone{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
-.gh{color:var(--ink);font-weight:700}
 .toggle{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
-button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .key{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--quiet)}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .key .dot{margin:0}
 
-/* rule */
-.rules{display:grid;gap:12px}
+/* rule table */
+.rules{display:grid;max-width:640px}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-block:12px;border-bottom:1px solid var(--rule)}
 .rule:last-child{border-bottom:0}
 @media (max-width:560px){.rule{grid-template-columns:1fr;gap:4px}}
@@ -72,187 +87,463 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* chat */
 .chat{display:grid;gap:12px;max-width:640px}
 .msg{padding:12px 16px;border-radius:14px;max-width:85%;font-size:15px}
-.me{justify-self:end;background:#f2f2f2}
+.me{justify-self:end;background:var(--tint)}
 .ai{justify-self:start;border:1px solid var(--rule)}
 .ai ul{margin:6px 0 0;padding-left:20px}
 .ai .kept{background:var(--mark)}
 .tool{justify-self:start;font-size:13px;color:var(--quiet);padding-left:4px}
 .note{border:1px solid var(--ink);border-radius:6px;padding:16px;max-width:640px;display:grid;gap:8px}
 .note .meta{font-size:13px;color:var(--quiet)}
-.note .q{font-weight:700}
 
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-@media (max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:460px){.steps{grid-template-columns:1fr}}
-.step{display:grid;gap:6px;align-content:start}
-.step .say{font-size:14px;color:var(--quiet)}
+/* four things */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:820px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.four{grid-template-columns:1fr}}
+.four > div{display:grid;gap:6px;align-content:start}
+.four .say{font-size:14px;color:var(--quiet)}
 
 table{border-collapse:collapse;width:100%;font-size:15px}
-.tbl{overflow-x:auto}
+.tbl{overflow-x:auto;max-width:720px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700}
 td:first-child{font-weight:700;white-space:nowrap}
 
-footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;color:var(--quiet);display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
-@media (prefers-reduced-motion:no-preference){.sees .ln{transition:color .15s}}
-</style>
+/* install */
+.picker{display:flex;gap:8px;flex-wrap:wrap}
+.need{background:var(--tint);border-radius:6px;padding:16px;display:grid;gap:6px;max-width:720px}
+.need ul{margin:0;padding-left:20px}
+ol.how{list-style:none;margin:0;padding:0;display:grid;gap:40px;counter-reset:s}
+ol.how > li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media (max-width:760px){ol.how > li{grid-template-columns:1fr;gap:12px}}
+.txt{display:grid;gap:8px;min-width:0}
+.txt h3::before{content:counter(s) ". ";color:var(--quiet)}
+.txt ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.copy{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copy span{font-weight:700;background:var(--mark);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
+.copy button{font-size:12px;padding:3px 10px}
 
+/* drawn screens */
+.fig{margin:0;display:grid;gap:6px;min-width:0}
+.fig figcaption{font-size:12px;color:var(--quiet)}
+.scr{border:1px solid var(--faint);border-radius:8px;background:var(--paper);overflow:hidden;font-size:13px;line-height:1.45}
+.bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--tint);border-bottom:1px solid var(--rule);font-size:12px;color:var(--quiet)}
+.bar i{width:9px;height:9px;border-radius:50%;background:var(--faint);display:inline-block}
+.bar b{margin-left:6px;font-weight:700;color:var(--ink)}
+.in{padding:12px;display:grid;gap:8px}
+.term{background:#1b1b1b;color:#f2f2f2}
+.term .in{font-size:12.5px}
+.term .p{color:#9a9a9a}
+.term .y{background:#5c5420;color:#fff3a3;padding:0 3px;border-radius:2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px}
+.pill.dark{background:var(--ink);color:var(--paper)}
+.pill.hi{outline:3px solid var(--mark);outline-offset:1px}
+.file{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px}
+.file .ic{width:18px;height:22px;border:1.5px solid var(--ink);border-radius:2px;flex:none}
+.file.sel{background:var(--mark);font-weight:700}
+.menu{border:1px solid var(--faint);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08);background:var(--paper);display:grid;min-width:160px;justify-self:start}
+.menu div{padding:5px 12px}
+.menu .on{background:var(--mark);font-weight:700}
+.menu .sep{border-top:1px solid var(--rule);padding:0}
+.list{display:grid}
+.list > div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.sw{width:30px;height:17px;border-radius:999px;background:var(--faint);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--paper)}
+.sw.on{background:var(--ink)}
+.sw.on::after{left:15px}
+.side{display:grid;grid-template-columns:120px 1fr;min-height:150px}
+.side > div:first-child{border-right:1px solid var(--rule);padding:10px;display:grid;gap:4px;align-content:start;color:var(--quiet)}
+.side .on{color:var(--ink);font-weight:700;background:var(--mark);border-radius:3px;padding:0 4px}
+.dialog{border:1px solid var(--faint);border-radius:10px;padding:14px;display:grid;gap:10px;max-width:300px;justify-self:center;box-shadow:0 4px 16px rgba(0,0,0,.08);background:var(--paper)}
+.phone{border:1.5px solid var(--ink);border-radius:22px;padding:14px 10px;max-width:250px;justify-self:center;display:grid;gap:8px;width:100%}
+.act{border:1px solid var(--rule);border-radius:8px;padding:6px 8px;background:var(--tint);font-size:12.5px}
+.act b{font-weight:700}
+.hl{background:var(--mark)}
+.cursor{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.illus{font-size:12px;color:var(--quiet);max-width:720px}
+
+footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;color:var(--quiet);display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+</style>
 </head>
 <body>
+
+
 <div class="wrap">
-  <header>
+  <div class="top">
     <div class="brand">Margins</div>
-    <h1>Decide what the AI sees from your notes.</h1>
-    <p class="lede">Mark the private parts your own way, like <code>//</code> or a highlight color, and they stay on your device. Ask Claude about the rest. Keep the useful parts of the answer back in your notes. <span>No new app, no account, no API key.</span></p>
-  </header>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#about" id="t-about" aria-current="page">About</a>
+      <a href="#install" id="t-install">Install</a>
+    </nav>
+  </div>
 
-  <section aria-labelledby="try">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="try">Try it</div>
-      <h2>Edit the note. The right side is all Claude gets.</h2>
-    </div>
-    <div class="demo">
-      <div class="pane">
-        <div class="pane-h"><span class="label">Your note</span><span class="count">Editable</span></div>
-        <textarea id="note" aria-label="Your note" spellcheck="false"></textarea>
+  <!-- ================= ABOUT ================= -->
+  <main id="about">
+    <header>
+      <h1>Decide what the AI sees from your notes.</h1>
+      <p class="lede">Mark the private parts of a note the way you already do. Margins takes them out on your own device before Claude, ChatGPT, Gemini or Copilot sees anything. Keep the useful parts of the answer back in your notes. <span>No new app, no account, no API key.</span></p>
+    </header>
+
+    <section aria-labelledby="try">
+      <div class="head">
+        <div class="label" id="try">Try it</div>
+        <h2>Edit the note. The right side is all the AI gets.</h2>
       </div>
-      <div class="pane" aria-live="polite">
-        <div class="pane-h"><span class="label">What Claude sees</span><span class="count" id="count"></span></div>
-        <div class="sees" id="sees"></div>
+      <div class="markerRow">
+        <label for="mk"><b>Your marker</b></label>
+        <input id="mk" value="//" aria-describedby="mkhelp">
+        <span class="muted" id="mkhelp">Try <b>[me]</b> or <b>PRIVATE:</b></span>
       </div>
-    </div>
-    <div class="toggle" role="group" aria-label="View">
-      <button id="v-clean" aria-pressed="true">Show what's sent</button>
-      <button id="v-diff" aria-pressed="false">Show what's removed</button>
-    </div>
-    <div class="key">
-      <span><i class="dot vis"></i>Sent</span>
-      <span><i class="dot part"></i>Partly hidden</span>
-      <span><i class="dot hid"></i>Hidden</span>
-    </div>
-  </section>
-
-  <section aria-labelledby="rule">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="rule">The rule</div>
-      <h2>The default is one symbol. You can pick your own.</h2>
-    </div>
-    <div class="rules col">
-      <div class="rule"><div class="in">// my budget is tight this month</div><div class="out">Whole line hidden</div></div>
-      <div class="rule"><div class="in">Hotel in Kyoto, 4 nights // ask Priya first</div><div class="out">Claude sees "Hotel in Kyoto, 4 nights"</div></div>
-      <div class="rule"><div class="in">https://example.com/ryokan</div><div class="out">Links come through whole</div></div>
-    </div>
-  </section>
-
-  <section aria-labelledby="use">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="use">In Claude</div>
-      <h2>You keep using Claude the way you already do.</h2>
-      <p class="muted">An example conversation in the Claude desktop app, with Margins on.</p>
-    </div>
-    <div class="chat">
-      <div class="msg me">Use my Japan trip note. What am I missing?</div>
-      <div class="tool">Margins read “Japan trip”, 3 private parts removed</div>
-      <div class="msg ai">A few gaps:
-        <ul>
-          <li>No rail pass yet. For Tokyo to Kyoto and back, check whether a pass beats two single tickets.</li>
-          <li class="kept">Book the cooking class early. The small ones fill up two to three weeks out.</li>
-          <li>Nothing planned for the last day, near the airport.</li>
-        </ul>
+      <div class="demo">
+        <div class="pane">
+          <div class="pane-h"><span class="label">Your note</span><span class="count">Editable</span></div>
+          <textarea id="note" aria-label="Your note" spellcheck="false"></textarea>
+        </div>
+        <div class="pane" aria-live="polite">
+          <div class="pane-h"><span class="label">What the AI sees</span><span class="count" id="count"></span></div>
+          <div class="sees" id="sees"></div>
+        </div>
       </div>
-      <div class="msg me">Keep the cooking class one.</div>
-      <div class="msg ai">Kept. Saved to your Kept note and the end of “Japan trip”.</div>
-      <div class="msg me">What did you send?</div>
-      <div class="msg ai">The note, word for word, without the three parts you hid. It's also in your log, on your Mac.</div>
-    </div>
-    <div class="note" aria-label="Kept note">
-      <div class="label" style="color:var(--ink)">Kept</div>
-      <div class="meta"><span class="q">AI · Nov 16</span> · what am I missing · from “Japan trip”</div>
-      <div><mark style="background:var(--mark);color:var(--ink)">Book the cooking class early. The small ones fill up two to three weeks out.</mark></div>
-    </div>
-  </section>
+      <div class="toggle" role="group" aria-label="View">
+        <button id="v-clean" aria-pressed="true">Show what's sent</button>
+        <button id="v-diff" aria-pressed="false">Show what's removed</button>
+      </div>
+      <div class="key">
+        <span><i class="dot vis"></i>Sent</span>
+        <span><i class="dot part"></i>Partly hidden</span>
+        <span><i class="dot hid"></i>Hidden</span>
+      </div>
+    </section>
 
-  <section aria-labelledby="how">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="how">How it works</div>
-      <h2>Four things, in your notes and in your chat.</h2>
-    </div>
-    <div class="steps">
-      <div class="step"><h3>Hide</h3><p>Mark it your way: <code>//</code>, your own marker, or in Google Docs a highlight or color.</p><p class="say">Removed on your computer, before the AI reads it.</p></div>
-      <div class="step"><h3>Ask</h3><p>Name the note in Claude and ask your question.</p><p class="say">“Use my trip note…”</p></div>
-      <div class="step"><h3>Keep</h3><p>Say which part of the answer to keep.</p><p class="say">“Keep the second point.”</p></div>
-      <div class="step"><h3>Check</h3><p>Ask what was sent, and see it word for word.</p><p class="say">“What did you send?”</p></div>
-    </div>
-  </section>
+    <section aria-labelledby="rule">
+      <div class="head">
+        <div class="label" id="rule">The marker</div>
+        <h2>// is borrowed from code. You can use your own.</h2>
+        <p>In most programming languages, <code>//</code> starts a comment: a note for people that the computer skips. Margins uses it the same way. Anything after it is for you, and the AI skips it.</p>
+        <p>If you already mark private things another way, use that instead. Pick any marker, like <code>[me]</code> or <code>PRIVATE:</code>. In Google Docs, a highlight color, text color or strikethrough can mean private too.</p>
+      </div>
+      <div class="rules">
+        <div class="rule"><div class="in">// my budget is tight this month</div><div class="out">Whole line hidden</div></div>
+        <div class="rule"><div class="in">Hotel in Kyoto, 4 nights // ask Priya first</div><div class="out">The AI sees "Hotel in Kyoto, 4 nights"</div></div>
+        <div class="rule"><div class="in">https://example.com/ryokan</div><div class="out">Links come through whole</div></div>
+        <div class="rule"><div class="in">Call the venue <span class="hl">and mention the discount</span></div><div class="out">Google Docs, with yellow set as private: the AI sees "Call the venue"</div></div>
+      </div>
+    </section>
 
-  <section aria-labelledby="trust">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="trust">What it promises</div>
-      <h2>Margins controls what goes in, not what happens after.</h2>
-    </div>
-    <div class="tbl col">
-      <table>
-        <thead><tr><th scope="col"></th><th scope="col">What it means</th></tr></thead>
-        <tbody>
-          <tr><td>Promises</td><td>Text after <code>//</code> never reaches Claude through Margins. It reads only the folder you pick. Nothing goes to a server.</td></tr>
-          <tr><td>Can't promise</td><td>Anything that reaches Claude another way, such as another notes connector, an attached file or a pasted note. And once text is sent, it follows Claude's own settings.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <section aria-labelledby="use">
+      <div class="head">
+        <div class="label" id="use">In use</div>
+        <h2>You keep using your AI the way you already do.</h2>
+        <p class="muted">An example conversation in the Claude desktop app, with Margins on.</p>
+      </div>
+      <div class="chat">
+        <div class="msg me">Use my Japan trip note. What am I missing?</div>
+        <div class="tool">Margins read “Japan trip”, 3 private parts removed</div>
+        <div class="msg ai">A few gaps:
+          <ul>
+            <li>No rail pass yet. For Tokyo to Kyoto and back, check whether a pass beats two single tickets.</li>
+            <li class="kept">Book the cooking class early. The small ones fill up two to three weeks out.</li>
+            <li>Nothing planned for the last day, near the airport.</li>
+          </ul>
+        </div>
+        <div class="msg me">Keep the cooking class one.</div>
+        <div class="msg ai">Kept. Saved to your Kept note and the end of “Japan trip”.</div>
+        <div class="msg me">What did you send?</div>
+        <div class="msg ai">The note, word for word, without the three parts you hid. It's also in the log on your computer.</div>
+      </div>
+      <div class="note" aria-label="Kept note">
+        <div class="label" style="color:var(--ink)">Kept</div>
+        <div class="meta"><b>AI · Nov 16</b> · what am I missing · from “Japan trip”</div>
+        <div><span class="hl">Book the cooking class early. The small ones fill up two to three weeks out.</span></div>
+      </div>
+    </section>
 
-  <section aria-labelledby="where">
-    <div class="col" style="display:grid;gap:8px">
-      <div class="label" id="where">Where it runs</div>
-      <h2>Public beta, December 2026.</h2>
-    </div>
-    <div class="tbl col">
-      <table>
-        <thead><tr><th scope="col">Where</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
-        <tbody>
-          <tr><td>Mac</td><td>A connector for the Claude desktop app. Reads Apple Notes, Obsidian or a folder of notes.</td><td>Beta</td></tr>
-          <tr><td>Windows</td><td>The same connector. Reads Obsidian or a folder of notes.</td><td>Beta</td></tr>
-          <tr><td>Google Docs</td><td>A sidebar. Highlights, text colors and strikethrough can mark private parts too. Works with any AI.</td><td>Beta</td></tr>
-          <tr><td>iPhone</td><td>Two share-sheet shortcuts, Ask and Keep. Work with Claude, ChatGPT, Gemini or Copilot.</td><td>Beta</td></tr>
-          <tr><td>Browser</td><td>An extension for claude.ai, ChatGPT and Gemini.</td><td>Later</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="col"><a class="gh" href="REPO_URL">Get Margins on GitHub</a>. It's free and open source.</p>
-  </section>
+    <section aria-labelledby="how">
+      <div class="head">
+        <div class="label" id="how">How it works</div>
+        <h2>Four things you can do.</h2>
+      </div>
+      <div class="four">
+        <div><h3>Hide</h3><p>Mark it your way: <code>//</code>, your own marker, or a highlight in Google Docs.</p><p class="say">Taken out on your device, before the AI reads it.</p></div>
+        <div><h3>Ask</h3><p>Ask about the note.</p><p class="say">“Use my trip note…”</p></div>
+        <div><h3>Keep</h3><p>Save the part of the answer you want.</p><p class="say">“Keep the second point.”</p></div>
+        <div><h3>Check</h3><p>See what was sent, word for word.</p><p class="say">“What did you send?”</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="trust">
+      <div class="head">
+        <div class="label" id="trust">Privacy</div>
+        <h2>What Margins protects, and what it can't.</h2>
+      </div>
+      <div class="tbl">
+        <table>
+          <tbody>
+            <tr><td>Protects</td><td>Text you marked private never reaches the AI through Margins. Margins reads only the folder or doc you choose. There's no Margins server, so nothing goes to us.</td></tr>
+            <tr><td>Can't protect</td><td>Anything the AI gets another way, such as another notes connector, an attached file or a pasted note. And once text reaches the AI, that company's settings decide what happens to it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="where">
+      <div class="head">
+        <div class="label" id="where">Where it runs</div>
+        <h2>Public beta, December 2026.</h2>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th scope="col">Where</th><th scope="col">How</th><th scope="col">Works with</th></tr></thead>
+          <tbody>
+            <tr><td>Mac</td><td>A connector for the Claude desktop app. Reads Apple Notes, Obsidian or a folder of notes.</td><td>Claude</td></tr>
+            <tr><td>Windows</td><td>The same connector. Reads Obsidian or a folder of notes.</td><td>Claude</td></tr>
+            <tr><td>Google Docs</td><td>A sidebar in the doc. Highlights, colors and strikethrough can mark private parts.</td><td>Any AI</td></tr>
+            <tr><td>iPhone</td><td>Two share-sheet shortcuts, Ask and Keep.</td><td>Any AI</td></tr>
+            <tr><td>Browser</td><td>An extension for claude.ai, chatgpt.com and gemini.google.com.</td><td>Later</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row"><a class="btn dark" href="#install">How to install</a><a class="btn" href="REPO_URL">Margins on GitHub</a></div>
+    </section>
+  </main>
+
+  <!-- ================= INSTALL ================= -->
+  <main id="install" hidden>
+    <header>
+      <h1>Install Margins.</h1>
+      <p class="lede">Pick where you'll use it. One setup is enough to start. <span>The pictures are drawings of each screen, so yours may look a little different.</span></p>
+      <div class="picker" role="group" aria-label="Setup">
+        <button data-p="mac" aria-pressed="true">Mac</button>
+        <button data-p="win" aria-pressed="false">Windows</button>
+        <button data-p="gdocs" aria-pressed="false">Google Docs</button>
+        <button data-p="iphone" aria-pressed="false">iPhone</button>
+      </div>
+    </header>
+
+    <!-- MAC -->
+    <section id="p-mac" aria-label="Mac setup">
+      <div class="need">
+        <div class="label">You need</div>
+        <ul><li>A Mac with the Claude desktop app (not claude.ai in a browser)</li><li>About 15 minutes</li></ul>
+      </div>
+      <ol class="how">
+        <li>
+          <div class="txt"><h3>Check for Node.js</h3><p>Margins runs on Node.js, a free program many Macs already have. Open <b>Terminal</b> (press Cmd+Space, type Terminal) and type:</p><div class="copy"><span>node -v</span><button data-copy="node -v">Copy</button></div><p class="muted">If you see a version number, skip ahead. If you see "command not found", install the LTS version from nodejs.org.</p></div>
+          <figure class="fig"><div class="scr term"><div class="bar"><i></i><i></i><i></i><b>Terminal</b></div><div class="in"><div><span class="p">~ %</span> node -v</div><div>v22.11.0</div></div></div><figcaption>A version number means you're set.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Download Margins</h3><p>On the <a href="REPO_URL">Margins GitHub page</a>, click the green <b>Code</b> button, then <b>Download ZIP</b>. Open the downloaded file to unzip it.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><i></i><i></i><i></i><b>github.com</b></div><div class="in"><div class="row" style="justify-content:space-between"><b>margins</b><span class="pill dark">Code ▾</span></div><div class="menu" style="justify-self:end"><div>Clone</div><div class="sep"></div><div class="on">Download ZIP</div></div></div></div><figcaption>Code, then Download ZIP.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Quit Claude</h3><p>Click Claude in the menu bar, then <b>Quit Claude</b>, or press Cmd+Q. Closing the window isn't enough.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Claude</b><span>File</span><span>Edit</span><span>View</span></div><div class="in"><div class="menu"><div>About Claude</div><div>Settings…</div><div class="sep"></div><div class="on">Quit Claude &nbsp; ⌘Q</div></div></div></div><figcaption>Quit fully, so the installer can update Claude's settings.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Run the installer</h3><p>In the unzipped folder, open <b>connector</b> and double-click <b>install-mac.command</b>.</p><p class="muted">If macOS says it can't be opened, right-click it, choose <b>Open</b>, then <b>Open</b> again.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><i></i><i></i><i></i><b>connector</b></div><div class="in"><div class="file"><span class="ic"></span>dist</div><div class="file sel"><span class="ic"></span>install-mac.command</div><div class="file"><span class="ic"></span>install-windows.bat</div><div class="file"><span class="ic"></span>margins-skill.zip</div></div></div><figcaption>Double-click install-mac.command.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Answer three questions</h3><ul><li><b>Apple Notes folder:</b> press Enter to use a folder called Margins. Make that folder in Notes and move in the notes you want Margins to read.</li><li><b>Notes folder:</b> the path to an Obsidian vault or a folder of text files, or <b>-</b> for none.</li><li><b>Private marker:</b> press Enter for <code>//</code>, or type your own.</li></ul></div>
+          <figure class="fig"><div class="scr term"><div class="bar"><i></i><i></i><i></i><b>install-mac.command</b></div><div class="in"><div>Margins setup</div><div><span class="p">Apple Notes folder Margins may read [Margins]:</span></div><div><span class="p">Folder of markdown or text files… [ ]:</span> -</div><div><span class="p">Private marker [//]:</span> <span class="y">[me]</span></div><div>Done. Margins is set up.</div></div></div><figcaption>Press Enter to accept the suggestion in brackets.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Add the skill</h3><p>Open Claude. Go to <b>Settings › Skills</b> (it may be under Capabilities), click <b>Upload</b> and choose <b>margins-skill.zip</b> from the connector folder. The skill tells Claude how to use Margins.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Settings</b></div><div class="side"><div><span>Account</span><span>Capabilities</span><span class="on">Skills</span><span>Connectors</span></div><div class="in"><div class="row" style="justify-content:space-between"><b>Skills</b><span class="pill hi">Upload</span></div><div class="file"><span class="ic"></span>margins-skill.zip</div></div></div></div><figcaption>Upload margins-skill.zip.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Turn off other notes connectors</h3><p>In <b>Settings › Connectors</b>, turn off anything else that reads the same notes, such as an Apple Notes or Obsidian connector. If it's left on, the AI can read the parts you hid.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Connectors</b></div><div class="in list"><div><span><b>Margins</b></span><span class="sw on"></span></div><div><span>Read and Write Apple Notes</span><span class="sw"></span></div><div><span>Google Drive</span><span class="sw on"></span></div></div></div><figcaption>Margins on, other notes connectors off.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Try it</h3><p>Start a new chat and ask: <b>"What notes do I have in Margins?"</b> The first time, macOS asks whether Claude can control Notes. Click <b>OK</b>.</p></div>
+          <figure class="fig"><div class="dialog"><b>“Claude” wants access to control “Notes”.</b><span class="muted" style="font-size:12px">Allowing control will provide access to documents and data in “Notes”.</span><div class="row" style="justify-content:flex-end"><span class="pill">Don't Allow</span><span class="pill dark">OK</span></div></div><figcaption>Click OK so Margins can read your Margins folder.</figcaption></figure>
+        </li>
+      </ol>
+    </section>
+
+    <!-- WINDOWS -->
+    <section id="p-win" aria-label="Windows setup" hidden>
+      <div class="need">
+        <div class="label">You need</div>
+        <ul><li>Windows with the Claude desktop app</li><li>An Obsidian vault or a folder of text notes (Apple Notes isn't on Windows)</li><li>About 15 minutes</li></ul>
+      </div>
+      <ol class="how">
+        <li>
+          <div class="txt"><h3>Check for Node.js</h3><p>Press the Windows key, type <b>cmd</b> and open Command Prompt. Type:</p><div class="copy"><span>node -v</span><button data-copy="node -v">Copy</button></div><p class="muted">If you see a version number, skip ahead. If not, install the LTS version from nodejs.org.</p></div>
+          <figure class="fig"><div class="scr term"><div class="bar"><b>Command Prompt</b></div><div class="in"><div><span class="p">C:\Users\you&gt;</span> node -v</div><div>v22.11.0</div></div></div><figcaption>A version number means you're set.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Download Margins</h3><p>On the <a href="REPO_URL">Margins GitHub page</a>, click <b>Code</b>, then <b>Download ZIP</b>. Right-click the downloaded file and choose <b>Extract All</b>.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>github.com</b></div><div class="in"><div class="row" style="justify-content:space-between"><b>margins</b><span class="pill dark">Code ▾</span></div><div class="menu" style="justify-self:end"><div>Clone</div><div class="sep"></div><div class="on">Download ZIP</div></div></div></div><figcaption>Code, then Download ZIP.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Quit Claude</h3><p>Find the Claude icon in the system tray (bottom right, you may need to click the ^ arrow), right-click it and choose <b>Quit</b>.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>System tray</b></div><div class="in"><div class="menu" style="justify-self:end"><div>Open Claude</div><div class="sep"></div><div class="on">Quit</div></div><div class="row" style="justify-content:flex-end"><span class="pill">^</span><span class="pill dark">Claude</span><span class="muted">12:01</span></div></div></div><figcaption>Right-click Claude in the tray, then Quit.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Run the installer</h3><p>In the unzipped folder, open <b>connector</b> and double-click <b>install-windows.bat</b>.</p><p class="muted">If Windows shows "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>.</p></div>
+          <figure class="fig"><div class="dialog"><b>Windows protected your PC</b><span class="muted" style="font-size:12px">Microsoft Defender SmartScreen prevented an unrecognized app from starting.</span><span style="text-decoration:underline;font-size:12px" class="hl">More info</span><div class="row" style="justify-content:flex-end"><span class="pill dark">Run anyway</span><span class="pill">Don't run</span></div></div><figcaption>More info, then Run anyway.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Answer two questions</h3><ul><li><b>Notes folder:</b> paste the path to your Obsidian vault or notes folder. To get it, open the folder, click the address bar and copy. Press Enter to use a new folder called Margins\notes.</li><li><b>Private marker:</b> press Enter for <code>//</code>, or type your own.</li></ul></div>
+          <figure class="fig"><div class="scr term"><div class="bar"><b>install-windows.bat</b></div><div class="in"><div>Margins setup</div><div><span class="p">Folder of markdown or text files… [C:\Users\you\Margins\notes]:</span> C:\Users\you\Vault</div><div><span class="p">Private marker [//]:</span></div><div>Done. Margins is set up.</div></div></div><figcaption>Paste your folder path, or press Enter.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Add the skill</h3><p>Open Claude. Go to <b>Settings › Skills</b>, click <b>Upload</b> and choose <b>margins-skill.zip</b> from the connector folder.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Settings</b></div><div class="side"><div><span>Account</span><span>Capabilities</span><span class="on">Skills</span><span>Connectors</span></div><div class="in"><div class="row" style="justify-content:space-between"><b>Skills</b><span class="pill hi">Upload</span></div><div class="file"><span class="ic"></span>margins-skill.zip</div></div></div></div><figcaption>Upload margins-skill.zip.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Try it</h3><p>Turn off any other connector that reads the same folder. Then start a new chat and ask: <b>"What notes do I have in Margins?"</b></p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>New chat</b></div><div class="in"><div class="msg me" style="font-size:13px">What notes do I have in Margins?</div><div class="tool">Margins listed 4 notes</div><div class="msg ai" style="font-size:13px">You have four: Reading list, Trip plan, Ideas, Meeting notes.</div></div></div><figcaption>Names only. No content is read until you ask about a note.</figcaption></figure>
+        </li>
+      </ol>
+    </section>
+
+    <!-- GOOGLE DOCS -->
+    <section id="p-gdocs" aria-label="Google Docs setup" hidden>
+      <div class="need">
+        <div class="label">You need</div>
+        <ul><li>A Google account and a Google Doc</li><li>The four files in the <b>google-docs</b> folder on <a href="REPO_URL">GitHub</a>: Code.gs, Rules.gs, Sidebar.html and appsscript.json</li><li>About 10 minutes. For now, this setup works in one doc at a time</li></ul>
+      </div>
+      <ol class="how">
+        <li>
+          <div class="txt"><h3>Open Apps Script</h3><p>In your Google Doc, click <b>Extensions › Apps Script</b>. A code editor opens in a new tab. Rename the project at the top to <b>Margins</b>.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Google Docs</b></div><div class="in"><div class="row"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span class="hl"><b>Extensions</b></span></div><div class="menu"><div>Add-ons</div><div class="on">Apps Script</div></div></div></div><figcaption>Extensions, then Apps Script.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Paste Code.gs</h3><p>On GitHub, open <b>google-docs/Code.gs</b> and click the <b>Copy raw file</b> button. In Apps Script, select everything in <b>Code.gs</b>, delete it and paste.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Apps Script · Margins</b></div><div class="side"><div><span class="on">Code.gs</span></div><div class="in" style="font-size:12px"><div>// Margins for Google Docs.</div><div>function onOpen(e) {</div><div>&nbsp;&nbsp;DocumentApp.getUi()…</div></div></div></div><figcaption>Replace what's in Code.gs.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Add Rules and Sidebar</h3><ul><li>Click <b>+</b> next to Files, choose <b>Script</b>, name it <b>Rules</b>, and paste <b>Rules.gs</b>.</li><li>Click <b>+</b> again, choose <b>HTML</b>, name it <b>Sidebar</b>, and paste <b>Sidebar.html</b>.</li></ul></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Apps Script · Margins</b></div><div class="side"><div><span class="row" style="justify-content:space-between">Files <span class="pill hi">+</span></span><span>Code.gs</span><span class="on">Rules.gs</span><span>Sidebar.html</span></div><div class="in"><div class="menu"><div class="on">Script</div><div>HTML</div></div></div></div></div><figcaption>Three files when you're done.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Paste the manifest</h3><p>Click the gear (<b>Project Settings</b>) and tick <b>Show "appsscript.json" manifest file in editor</b>. Back in the editor, open <b>appsscript.json</b>, replace everything and paste. This limits Margins to the doc that's open.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Project Settings</b></div><div class="in"><div class="row"><span class="pill dark">✓</span><span>Show "appsscript.json" manifest file in editor</span></div></div></div><figcaption>Then paste appsscript.json in the editor.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Open Margins</h3><p>Press Cmd+S (or Ctrl+S) to save. Go back to your doc and reload the page. Then click <b>Extensions › Margins › Open Margins</b>.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Google Docs</b></div><div class="in"><div class="menu"><div>Add-ons</div><div>Apps Script</div><div class="sep"></div><div class="on">Margins ›  Open Margins</div></div></div></div><figcaption>It appears after you reload.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Allow access</h3><p>Google asks for permission the first time. Because Margins isn't a published add-on yet, Google shows <b>"Google hasn't verified this app"</b>. Click <b>Advanced</b>, then <b>Go to Margins (unsafe)</b>, then <b>Allow</b>. Margins only gets access to the doc that's open.</p></div>
+          <figure class="fig"><div class="dialog"><b>Google hasn't verified this app</b><span class="muted" style="font-size:12px">The app is requesting access to sensitive info in your Google Account.</span><span class="hl" style="font-size:12px;text-decoration:underline">Advanced</span><span style="font-size:12px;text-decoration:underline">Go to Margins (unsafe)</span><div class="row" style="justify-content:flex-end"><span class="pill dark">Back to safety</span></div></div><figcaption>Advanced, then Go to Margins.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Set your rules</h3><p>In the sidebar, open <b>Rules</b>. Set your marker, then tick the highlight or text colors you use for private things. Margins lists the colors already in your doc. Click <b>Save rules</b>.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Margins</b></div><div class="in"><div class="row"><span class="muted">Send</span><span class="muted">Keep</span><b style="text-decoration:underline">Rules</b><span class="muted">Sent</span></div><div><span class="label">Marker</span><div class="pill" style="display:inline-block;margin-left:6px">//</div></div><div class="row"><span class="pill dark">✓</span><span class="hl">ask Priya</span></div><div class="row"><span class="pill">&nbsp;</span><span style="color:#b00">Red note</span></div></div></div><figcaption>Tick the colors that mean private.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Send and keep</h3><ul><li><b>Send:</b> check the preview, type your question and click <b>Copy and open Claude</b> (or pick ChatGPT, Gemini or Copilot).</li><li><b>Keep:</b> copy the part of the answer you want, paste it in the Keep tab and click <b>Keep at end</b> or <b>Keep at cursor</b>.</li></ul></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Margins</b></div><div class="in"><div class="row"><b style="text-decoration:underline">Send</b><span class="muted">Keep</span><span class="muted">Rules</span><span class="muted">Sent</span></div><div class="act">What am I missing?</div><div class="ln"><i class="dot vis"></i><span>Japan trip</span></div><div class="ln"><i class="dot part"></i><span>Hotel in Kyoto</span></div><span class="btn dark" style="justify-self:start;font-size:12px">Copy and open Claude</span></div></div><figcaption>The preview shows exactly what will be sent.</figcaption></figure>
+        </li>
+      </ol>
+    </section>
+
+    <!-- IPHONE -->
+    <section id="p-iphone" aria-label="iPhone setup" hidden>
+      <div class="need">
+        <div class="label">You need</div>
+        <ul><li>An iPhone with the Shortcuts and Notes apps</li><li>Any AI app or website</li><li>About 10 minutes. For now the marker is <code>//</code> only</li></ul>
+      </div>
+      <ol class="how">
+        <li>
+          <div class="txt"><h3>Make the notes</h3><p>In Notes, make a folder called <b>Margins</b>. In it, make two empty notes: <b>Margins Log</b> (what was sent) and <b>Kept</b> (what you keep).</p></div>
+          <figure class="fig"><div class="phone"><b>Margins</b><div class="act"><b>Margins Log</b></div><div class="act"><b>Kept</b></div><div class="act">Trip plan</div></div><figcaption>Two empty notes in a Margins folder.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Start the Ask shortcut</h3><p>Open Shortcuts and tap <b>+</b>. Name it <b>Ask (Margins)</b>. Tap the <b>ⓘ</b> button, turn on <b>Show in Share Sheet</b> and set it to receive <b>Text</b>.</p></div>
+          <figure class="fig"><div class="phone"><b>Details</b><div class="list"><div><span>Show in Share Sheet</span><span class="sw on"></span></div><div><span>Receives</span><b>Text</b></div></div></div><figcaption>So it shows up when you tap Share.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Remove the // parts</h3><p>Add <b>Replace Text</b>. Turn on <b>Regular Expression</b>. Set it to act on <b>Shortcut Input</b>.</p><p>Find:</p><div class="copy"><span>(?m)(^|[^:])//.*$</span><button data-copy="(?m)(^|[^:])//.*$">Copy</button></div><p>Replace with:</p><div class="copy"><span>$1</span><button data-copy="$1">Copy</button></div></div>
+          <figure class="fig"><div class="phone"><div class="act"><b>Replace</b> (?m)(^|[^:])//.*$ <b>with</b> $1 <b>in</b> Shortcut Input</div><div class="list"><div><span>Regular Expression</span><span class="sw on"></span></div></div></div><figcaption>This is the step that hides your // parts.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Ask, log and open</h3><p>Add these actions after it, in order:</p><ul><li><b>Ask for Input</b>: "What do you want to ask?"</li><li><b>Text</b>: Provided Input, a blank line, <i>My notes:</i>, then Updated Text</li><li><b>Append to Note</b>: Text to Margins Log</li><li><b>Copy to Clipboard</b>: Text</li><li><b>URL Encode</b>: Text</li><li><b>Open URLs</b>: <span class="hl">https://claude.ai/new?q=</span> followed by URL Encoded Text. For ChatGPT, use https://chatgpt.com/?q=</li></ul></div>
+          <figure class="fig"><div class="phone"><div class="act"><b>Ask for</b> Text <b>with</b> What do you want to ask?</div><div class="act"><b>Text</b> Provided Input · My notes: · Updated Text</div><div class="act"><b>Append</b> Text <b>to</b> Margins Log</div><div class="act"><b>Copy</b> Text <b>to clipboard</b></div><div class="act"><b>URL Encode</b> Text</div><div class="act"><b>Open</b> claude.ai/new?q=URL Encoded Text</div></div><figcaption>The whole Ask shortcut.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Make the Keep shortcut</h3><p>New shortcut called <b>Keep (Margins)</b>, with Show in Share Sheet on, receiving Text. Add:</p><ul><li><b>Text</b>: <i>AI · </i>Current Date, a new line, then Shortcut Input</li><li><b>Append to Note</b>: Text to Kept</li></ul></div>
+          <figure class="fig"><div class="phone"><div class="act"><b>Text</b> AI · Current Date · Shortcut Input</div><div class="act"><b>Append</b> Text <b>to</b> Kept</div></div><figcaption>Two actions.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Use it</h3><ul><li><b>Ask:</b> in a note, tap <b>Share › Ask (Margins)</b> and type your question.</li><li><b>Keep:</b> in the AI app, select part of the answer, then <b>Share › Keep (Margins)</b>. If Share doesn't appear, copy the text and run Keep from the Shortcuts app.</li><li><b>Check:</b> open Margins Log.</li></ul></div>
+          <figure class="fig"><div class="phone"><b>Share</b><div class="row"><span class="pill">Copy</span><span class="pill">Mail</span></div><div class="act"><b>Ask (Margins)</b></div><div class="act"><b>Keep (Margins)</b></div></div><figcaption>Both appear in the share sheet.</figcaption></figure>
+        </li>
+      </ol>
+    </section>
+
+    <p class="illus">Something not working? <a href="REPO_URL">Report it on GitHub</a>, and include the step number.</p>
+  </main>
 
   <footer><span>Margins, by Megha Goel</span><span>Beta, December 2026 · MIT license</span></footer>
 </div>
 
 <script>
 (function(){
-  var SAMPLE = "Japan trip\nFlights booked for March 3\n// budget is tight because of rent\nHotel in Kyoto, 4 nights // ask Priya about her friend\nSee https://example.com/ryokan for the ryokan\nWant: temples, a cooking class\n// don't tell mom the dates yet";
-  var note = document.getElementById("note"), sees = document.getElementById("sees"), count = document.getElementById("count");
-  var bClean = document.getElementById("v-clean"), bDiff = document.getElementById("v-diff");
-  var mode = "clean";
-  function mark(line){ var m = /(^|[^:])\/\//.exec(line); return m ? m.index + m[1].length : -1; }
-  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function render(){
-    var lines = note.value.replace(/\r\n?/g, "\n").split("\n"), hidden = 0, shown = 0;
-    sees.textContent = "";
-    lines.forEach(function(line){
-      var i = mark(line), kind = "vis", keep = line, gone = "";
-      if (i >= 0){ hidden++; keep = line.slice(0, i).replace(/\s+$/, ""); gone = line.slice(i); kind = keep.trim() ? "part" : "hid"; }
-      if (mode === "clean" && kind === "hid") return;
-      if (mode === "clean" && !line.trim()) return;
-      var row = el("div", "ln"), dot = el("i", "dot " + kind), txt = el("div");
-      if (kind !== "hid") { txt.appendChild(document.createTextNode(keep)); shown++; }
-      if (mode === "diff" && gone){ if (kind === "part") txt.appendChild(document.createTextNode(" ")); txt.appendChild(el("span", "gone", gone)); }
-      row.appendChild(dot); row.appendChild(txt); sees.appendChild(row);
-    });
-    if (!sees.childNodes.length) sees.appendChild(el("div", "muted", "Nothing to send."));
-    count.textContent = hidden === 0 ? "Nothing hidden" : hidden + (hidden === 1 ? " part hidden" : " parts hidden");
+  // ---- tabs (hash: #about, #install, #install-mac etc.) ----
+  var about=document.getElementById("about"), inst=document.getElementById("install");
+  var tA=document.getElementById("t-about"), tI=document.getElementById("t-install");
+  var P=["mac","win","gdocs","iphone"];
+  function pick(p){
+    P.forEach(function(k){ document.getElementById("p-"+k).hidden = k!==p; });
+    document.querySelectorAll(".picker button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.p===p); });
   }
-  function setMode(m){ mode = m; bClean.setAttribute("aria-pressed", m === "clean"); bDiff.setAttribute("aria-pressed", m === "diff"); render(); }
-  var saved = null; try { saved = localStorage.getItem("margins_demo"); } catch (e) {}
-  note.value = saved || SAMPLE;
-  note.addEventListener("input", function(){ render(); try { localStorage.setItem("margins_demo", note.value); } catch (e) {} });
+  function route(){
+    var h=(location.hash||"").slice(1);
+    var isInst=h.indexOf("install")===0;
+    about.hidden=isInst; inst.hidden=!isInst;
+    tA.setAttribute("aria-current", isInst?"false":"page"); tI.setAttribute("aria-current", isInst?"page":"false");
+    var p=h.split("-")[1]; if(isInst) pick(P.indexOf(p)>=0?p:(document.querySelector(".picker button[aria-pressed=true]")||{dataset:{p:"mac"}}).dataset.p);
+    if(isInst||h==="about") window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".picker button").forEach(function(b){ b.addEventListener("click", function(){ location.hash="install-"+b.dataset.p; }); });
+  window.addEventListener("hashchange", route); route();
+
+  // ---- copy buttons ----
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t=b.getAttribute("data-copy");
+      function done(){ b.textContent="Copied"; setTimeout(function(){ b.textContent="Copy"; },1500); }
+      function fallback(){ var s=b.previousElementSibling; var r=document.createRange(); r.selectNodeContents(s); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent="Selected, press Cmd+C"; }
+      try { navigator.clipboard.writeText(t).then(done, fallback); } catch(e){ fallback(); }
+    });
+  });
+
+  // ---- demo ----
+  var SAMPLE="Japan trip\nFlights booked for March 3\n§ budget is tight because of rent\nHotel in Kyoto, 4 nights § ask Priya about her friend\nSee https://example.com/ryokan for the ryokan\nWant: temples, a cooking class\n§ don't tell mom the dates yet";
+  var note=document.getElementById("note"), sees=document.getElementById("sees"), count=document.getElementById("count"), mk=document.getElementById("mk");
+  var bClean=document.getElementById("v-clean"), bDiff=document.getElementById("v-diff");
+  var mode="clean";
+  function mark(line, m){
+    if(!m) return -1; var from=0;
+    while(true){ var i=line.indexOf(m,from); if(i<0) return -1; if(m==="//"&&i>0&&line.charAt(i-1)===":"){from=i+2;continue;} return i; }
+  }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function render(){
+    var m=mk.value.trim(), lines=note.value.replace(/\r\n?/g,"\n").split("\n"), hidden=0;
+    sees.textContent="";
+    lines.forEach(function(line){
+      var i=mark(line,m), kind="vis", keep=line, gone="";
+      if(i>=0){ hidden++; keep=line.slice(0,i).replace(/\s+$/,""); gone=line.slice(i); kind=keep.trim()?"part":"hid"; }
+      if(mode==="clean"&&(kind==="hid"||!line.trim())) return;
+      var row=el("div","ln"), txt=el("div");
+      if(kind!=="hid") txt.appendChild(document.createTextNode(keep));
+      if(mode==="diff"&&gone){ if(kind==="part") txt.appendChild(document.createTextNode(" ")); txt.appendChild(el("span","gone",gone)); }
+      row.appendChild(el("i","dot "+kind)); row.appendChild(txt); sees.appendChild(row);
+    });
+    if(!sees.childNodes.length) sees.appendChild(el("div","muted","Nothing to send."));
+    count.textContent=!m?"No marker set":hidden===0?"Nothing hidden":hidden+(hidden===1?" part hidden":" parts hidden");
+  }
+  function setMode(x){ mode=x; bClean.setAttribute("aria-pressed",x==="clean"); bDiff.setAttribute("aria-pressed",x==="diff"); render(); }
+  var edited=false;
+  function sampleFor(m){ return SAMPLE.replace(/§/g, m||"//"); }
+  mk.addEventListener("input", function(){ if(!edited) note.value=sampleFor(mk.value.trim()); render(); });
+  note.value=sampleFor("//");
+  note.addEventListener("input", function(){ edited=true; render(); });
   bClean.addEventListener("click", function(){ setMode("clean"); });
   bDiff.addEventListener("click", function(){ setMode("diff"); });
   render();
