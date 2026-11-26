@@ -78,7 +78,7 @@ function applyRules(blocks, rules) {
     if (styled) shown = shown.replace(/^\s+/, "");
 
     var kind = "vis";
-    if (styled || marked) { hidden++; kind = shown.trim() ? "part" : "hid"; }
+    if (styled || marked) { hidden++; kind = shown.replace(/^[\s\-*•]+/, "") ? "part" : "hid"; }
     lines.push({ shown: shown, gone: gone.trim(), kind: kind });
     if (kind !== "hid") out.push(shown);
   }

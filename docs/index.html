@@ -299,7 +299,7 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
             <tr><td>Windows</td><td>The same connector. Reads Obsidian or a folder of notes.</td><td>Claude</td></tr>
             <tr><td>Google Docs</td><td>A sidebar in the doc. Highlights, colors and strikethrough can mark private parts.</td><td>Any AI</td></tr>
             <tr><td>iPhone</td><td>Two share-sheet shortcuts, Ask and Keep.</td><td>Any AI</td></tr>
-            <tr><td>Browser</td><td>An extension for claude.ai, chatgpt.com and gemini.google.com.</td><td>Later</td></tr>
+            <tr><td>Chrome</td><td>An extension for claude.ai, chatgpt.com, gemini.google.com and Copilot. Cleans what you paste, including highlights from Google Docs.</td><td>Any of those four</td></tr>
           </tbody>
         </table>
       </div>
@@ -313,15 +313,54 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
       <h1>Install Margins.</h1>
       <p class="lede">Pick where you'll use it. One setup is enough to start. <span>The pictures are drawings of each screen, so yours may look a little different.</span></p>
       <div class="picker" role="group" aria-label="Setup">
-        <button data-p="mac" aria-pressed="true">Mac</button>
+        <button data-p="chrome" aria-pressed="true">Chrome</button>
+        <button data-p="mac" aria-pressed="false">Mac</button>
         <button data-p="win" aria-pressed="false">Windows</button>
         <button data-p="gdocs" aria-pressed="false">Google Docs</button>
         <button data-p="iphone" aria-pressed="false">iPhone</button>
       </div>
     </header>
 
+    <!-- CHROME -->
+    <section id="p-chrome" aria-label="Chrome setup">
+      <div class="need">
+        <div class="label">You need</div>
+        <ul><li>Chrome, Edge, Brave or Arc on a computer</li><li>Claude, ChatGPT, Gemini or Copilot in the browser</li><li>About 5 minutes. This is the easiest place to start, and it works with Google Docs through copy and paste</li></ul>
+      </div>
+      <ol class="how">
+        <li>
+          <div class="txt"><h3>Download Margins</h3><p>On the <a href="REPO_URL">Margins GitHub page</a>, click the green <b>Code</b> button, then <b>Download ZIP</b>. Unzip it.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><i></i><i></i><i></i><b>github.com</b></div><div class="in"><div class="row" style="justify-content:space-between"><b>margins</b><span class="pill dark">Code ▾</span></div><div class="menu" style="justify-self:end"><div>Clone</div><div class="sep"></div><div class="on">Download ZIP</div></div></div></div><figcaption>Code, then Download ZIP.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Open the extensions page</h3><p>In the address bar, type <b>chrome://extensions</b> and press Enter. Turn on <b>Developer mode</b> in the top right.</p><div class="copy"><span>chrome://extensions</span><button data-copy="chrome://extensions">Copy</button></div><p class="muted">Developer mode is needed until Margins is in the Chrome Web Store.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><i></i><i></i><i></i><b>chrome://extensions</b></div><div class="in"><div class="row" style="justify-content:space-between"><b>Extensions</b><span class="row">Developer mode <span class="sw on"></span></span></div><div class="row"><span class="pill hi">Load unpacked</span><span class="pill">Pack extension</span></div></div></div><figcaption>Developer mode on, top right.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Load Margins</h3><p>Click <b>Load unpacked</b> and choose the <b>browser-extension</b> folder inside the folder you unzipped.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Select the extension directory</b></div><div class="in"><div class="file"><span class="ic"></span>.github</div><div class="file sel"><span class="ic"></span>browser-extension</div><div class="file"><span class="ic"></span>connector</div><div class="file"><span class="ic"></span>google-docs</div></div></div><figcaption>Choose browser-extension, then Select.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Pin it</h3><p>Click the puzzle icon in the toolbar and click the pin next to <b>Margins</b>, so it's always one click away.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Extensions</b></div><div class="in list"><div><span><b>Margins</b></span><span class="pill hi">Pin</span></div><div><span>Other extension</span><span class="pill">Pin</span></div></div></div><figcaption>Pin Margins to the toolbar.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Set your rules</h3><p>Click Margins in the toolbar and open <b>Rules</b>. Set your marker, and tick the highlight or text colors you use for private things in Google Docs, Word or Notion. Click <b>Save rules</b>.</p><p class="muted">Your rules follow you to Chrome on any computer where you're signed in.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>Margins</b></div><div class="in"><div class="row"><span class="muted">Kept</span><span class="muted">Sent</span><b style="text-decoration:underline">Rules</b></div><div><span class="label">Marker</span> <span class="pill">[me]</span></div><div class="row"><span class="pill dark">✓</span><span class="hl">yellow</span><span class="pill">&nbsp;</span><span>light green</span></div><span class="btn dark" style="justify-self:start;font-size:12px">Save rules</span></div></div><figcaption>Pick the colors you already use.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Paste from your notes</h3><p>Copy from Google Docs or any notes app and paste into Claude, ChatGPT, Gemini or Copilot. Margins takes out the private parts before they land in the box, and tells you how many.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>chatgpt.com</b></div><div class="in"><div class="act">Hotel in Kyoto<br>Want: temples, a cooking class</div><div class="dialog" style="justify-self:end;max-width:260px"><span><b>Margins</b> removed 2 private parts from what you pasted.</span></div></div></div><figcaption>A yellow highlight in Google Docs never reaches the chat.</figcaption></figure>
+        </li>
+        <li>
+          <div class="txt"><h3>Keep what's useful</h3><p>Select part of an answer and click <b>Keep</b>. Open Margins from the toolbar to copy what you kept into your notes.</p></div>
+          <figure class="fig"><div class="scr"><div class="bar"><b>claude.ai</b></div><div class="in"><div><span class="hl">Book the cooking class early.</span> The small ones fill up two to three weeks out.</div><span class="pill dark" style="justify-self:start">Keep</span></div></div><figcaption>Select, then Keep.</figcaption></figure>
+        </li>
+      </ol>
+    </section>
+
     <!-- MAC -->
-    <section id="p-mac" aria-label="Mac setup">
+    <section id="p-mac" aria-label="Mac setup" hidden>
       <div class="need">
         <div class="label">You need</div>
         <ul><li>A Mac with the Claude desktop app (not claude.ai in a browser)</li><li>About 15 minutes</li></ul>
@@ -487,7 +526,7 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
   // ---- tabs (hash: #about, #install, #install-mac etc.) ----
   var about=document.getElementById("about"), inst=document.getElementById("install");
   var tA=document.getElementById("t-about"), tI=document.getElementById("t-install");
-  var P=["mac","win","gdocs","iphone"];
+  var P=["chrome","mac","win","gdocs","iphone"];
   function pick(p){
     P.forEach(function(k){ document.getElementById("p-"+k).hidden = k!==p; });
     document.querySelectorAll(".picker button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.p===p); });
@@ -497,7 +536,7 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     var isInst=h.indexOf("install")===0;
     about.hidden=isInst; inst.hidden=!isInst;
     tA.setAttribute("aria-current", isInst?"false":"page"); tI.setAttribute("aria-current", isInst?"page":"false");
-    var p=h.split("-")[1]; if(isInst) pick(P.indexOf(p)>=0?p:(document.querySelector(".picker button[aria-pressed=true]")||{dataset:{p:"mac"}}).dataset.p);
+    var p=h.split("-")[1]; if(isInst) pick(P.indexOf(p)>=0?p:(document.querySelector(".picker button[aria-pressed=true]")||{dataset:{p:"chrome"}}).dataset.p);
     if(isInst||h==="about") window.scrollTo(0,0);
   }
   document.querySelectorAll(".picker button").forEach(function(b){ b.addEventListener("click", function(){ location.hash="install-"+b.dataset.p; }); });

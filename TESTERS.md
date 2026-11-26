@@ -10,6 +10,7 @@ Margins lets you decide what an AI sees from your notes. You mark the private pa
 
 | You mostly use | Do this |
 | --- | --- |
+| Claude, ChatGPT, Gemini or Copilot in Chrome (including notes from Google Docs) | [Chrome setup](browser-extension/README.md) |
 | Claude desktop app on a Mac, with Apple Notes, Obsidian or a folder of notes | [Mac setup](connector/README.md) |
 | Claude desktop app on Windows, with Obsidian or a folder of notes | [Windows setup](connector/README.md) |
 | Google Docs, with any AI | [Google Docs setup](google-docs/README.md) |
@@ -21,7 +22,8 @@ If more than one fits, pick the one you use most. One setup is enough.
 
 Think about how you already mark things that are just for you, then set Margins to match:
 
-- **Connector:** the installer asks for your marker. `//` is the default, but you can use anything, like `[me]` or `PRIVATE:`.
+- **Chrome:** in the Rules tab, set your marker and tick the highlight or text colors you use.
+- **Connector:** the installer asks for your marker, or write it in a **Margins rules** note. `//` is the default, but you can use anything, like `[me]` or `PRIVATE:`.
 - **Google Docs:** in the Rules tab, tick the highlight colors or text colors you already use for private things.
 - **iPhone:** `//` only, for now.
 

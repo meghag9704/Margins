@@ -12134,13 +12134,15 @@ var LOG_FILE = path.join(LOG_DIR, "sent-log.md");
 var APPLE_ON = NOTES_FOLDER !== "" && process.platform === "darwin" && process.env.MARGINS_DISABLE_APPLE !== "1";
 var MD_ON = MD_FOLDER !== "";
 var KEPT_NAME = "Kept";
+var CURRENT_MARKER = MARKER;
 function mark(line) {
-  if (!MARKER) return -1;
+  const MARKER2 = CURRENT_MARKER;
+  if (!MARKER2) return -1;
   let from = 0;
   while (true) {
-    const i = line.indexOf(MARKER, from);
+    const i = line.indexOf(MARKER2, from);
     if (i < 0) return -1;
-    if (MARKER === "//" && i > 0 && line[i - 1] === ":") {
+    if (MARKER2 === "//" && i > 0 && line[i - 1] === ":") {
       from = i + 2;
       continue;
     }
@@ -12338,6 +12340,33 @@ ${head}
 ${String(text).split("\n").map((l) => "> " + l).join("\n")}
 `;
 }
+var RULES_NAME = "Margins rules";
+var rulesSource = "installer setting";
+async function loadSharedRules() {
+  let text = null;
+  try {
+    if (APPLE_ON) text = await appleNotes.read(RULES_NAME);
+    if (text == null && MD_ON) {
+      for (const n of [RULES_NAME + ".md", RULES_NAME + ".txt"]) {
+        const p = mdSafe(n);
+        if (fs.existsSync(p)) {
+          text = fs.readFileSync(p, "utf8");
+          break;
+        }
+      }
+    }
+  } catch (e) {
+    text = null;
+  }
+  const m = text != null && /^\s*marker\s*:\s*(.*?)\s*$/im.exec(text);
+  if (m) {
+    CURRENT_MARKER = /^none$/i.test(m[1]) ? "" : m[1];
+    rulesSource = `the "${RULES_NAME}" note`;
+  } else {
+    CURRENT_MARKER = MARKER;
+    rulesSource = "installer setting";
+  }
+}
 var TOOLS = [
   {
     name: "margins_list_notes",
@@ -12382,7 +12411,7 @@ async function callTool(name, args) {
   if (name === "margins_list_notes") {
     const { notes, errors } = await allNotes();
     const q = String(args.search || "").toLowerCase();
-    const list = notes.filter((n) => !q || n.name.toLowerCase().includes(q)).filter((n) => !(n.source === "Apple Notes" && n.name === KEPT_NAME));
+    const list = notes.filter((n) => !q || n.name.toLowerCase().includes(q)).filter((n) => !(n.source === "Apple Notes" && n.name === KEPT_NAME)).filter((n) => n.name.replace(/\.(md|txt)$/i, "") !== RULES_NAME);
     const lines = list.slice(0, 100).map((n) => `- ${n.name}  (id: ${n.id}, ${n.source}, edited ${n.modified.slice(0, 10)})`);
     const where = [APPLE_ON ? `Apple Notes folder "${NOTES_FOLDER}"` : null, MD_ON ? `markdown folder ${mdRoot()}` : null].filter(Boolean).join(" and ");
     return ok((lines.length ? `Notes in ${where}:
@@ -12395,6 +12424,7 @@ async function callTool(name, args) {
       return fail(`More than one note matches "${args.note}":
 ` + r.matches.map((n) => `- ${n.name} (id: ${n.id})`).join("\n") + "\nAsk which one, then call again with its id.");
     }
+    await loadSharedRules();
     const s = strip(await readRaw(r.id));
     const label = r.id.replace(/^(apple|md):/, "");
     logSent({ at: today() + " " + (/* @__PURE__ */ new Date()).toTimeString().slice(0, 5), what: label, text: s.text, hidden: s.hidden });

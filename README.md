@@ -21,12 +21,26 @@ There's no account, no server and no API key. You keep using your AI assistant t
 
 | You use | Install | Guide |
 | --- | --- | --- |
+| **Chrome** (or Edge, Brave, Arc) with Claude, ChatGPT, Gemini or Copilot in the browser. Also the easiest way to use Google Docs: copy and paste | Load unpacked | [browser-extension](browser-extension/README.md) |
 | Claude desktop app on a **Mac**, with Apple Notes, Obsidian or a folder of notes | `connector/install-mac.command` | [connector](connector/README.md) |
 | Claude desktop app on **Windows**, with Obsidian or a folder of notes | `connector/install-windows.bat` | [connector](connector/README.md) |
 | **Google Docs**, with any AI | Paste four files into Apps Script | [google-docs](google-docs/README.md) |
 | **iPhone**, with any AI | Two Shortcuts | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
 
 Testing the beta? Start with [TESTERS.md](TESTERS.md).
+
+## One set of rules everywhere
+
+Write your rules once, in a note called **Margins rules**:
+
+```
+marker: [me]
+highlight: yellow
+text color: red
+strikethrough: no
+```
+
+Put it in your Apple Notes Margins folder or your notes folder (`Margins rules.md`), and it syncs like any other note. The connector reads its marker from that note. The Chrome extension can import the note (Rules › Use these), and its rules sync through Chrome. Still to do: the iPhone shortcuts use `//` only, and Google Docs keeps its own rules.
 
 ## What Margins can and can't promise
 
@@ -44,6 +58,7 @@ More in [PRIVACY.md](PRIVACY.md).
 ## Repo layout
 
 ```
+browser-extension/  Chrome extension for claude.ai, chatgpt.com, Gemini, Copilot
 connector/     Claude desktop connector and skill (Mac and Windows)
 google-docs/   Google Docs sidebar (Apps Script)
 docs/          the Margins website (index.html) and the iPhone guide

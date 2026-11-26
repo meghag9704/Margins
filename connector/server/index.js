@@ -23,7 +23,9 @@ const KEPT_NAME = "Kept";
 // ---------- the // rule ----------
 // Anything after the marker (default //, set with MARGINS_MARKER) is hidden; a line that starts with it is hidden whole.
 // The // in https:// (or any "://") does not count.
+let CURRENT_MARKER = MARKER;
 function mark(line) {
+  const MARKER = CURRENT_MARKER;
   if (!MARKER) return -1;
   let from = 0;
   while (true) {
@@ -193,6 +195,27 @@ function keptMd(text, question, from) {
   return `\n\n${head}\n\n${String(text).split("\n").map(l => "> " + l).join("\n")}\n`;
 }
 
+// ---------- the shared "Margins rules" note ----------
+// A note (Apple Notes) or file ("Margins rules.md") with a line like "marker: [me]".
+// It syncs like any other note, so the same rules reach every device.
+const RULES_NAME = "Margins rules";
+let rulesSource = "installer setting";
+async function loadSharedRules() {
+  let text = null;
+  try {
+    if (APPLE_ON) text = await appleNotes.read(RULES_NAME);
+    if (text == null && MD_ON) {
+      for (const n of [RULES_NAME + ".md", RULES_NAME + ".txt"]) {
+        const p = mdSafe(n);
+        if (fs.existsSync(p)) { text = fs.readFileSync(p, "utf8"); break; }
+      }
+    }
+  } catch (e) { text = null; }
+  const m = text != null && /^\s*marker\s*:\s*(.*?)\s*$/im.exec(text);
+  if (m) { CURRENT_MARKER = /^none$/i.test(m[1]) ? "" : m[1]; rulesSource = `the "${RULES_NAME}" note`; }
+  else { CURRENT_MARKER = MARKER; rulesSource = "installer setting"; }
+}
+
 // ---------- tools ----------
 const TOOLS = [
   {
@@ -236,7 +259,7 @@ async function callTool(name, args) {
   if (name === "margins_list_notes") {
     const { notes, errors } = await allNotes();
     const q = String(args.search || "").toLowerCase();
-    const list = notes.filter(n => !q || n.name.toLowerCase().includes(q)).filter(n => !(n.source === "Apple Notes" && n.name === KEPT_NAME));
+    const list = notes.filter(n => !q || n.name.toLowerCase().includes(q)).filter(n => !(n.source === "Apple Notes" && n.name === KEPT_NAME)).filter(n => n.name.replace(/\.(md|txt)$/i, "") !== RULES_NAME);
     const lines = list.slice(0, 100).map(n => `- ${n.name}  (id: ${n.id}, ${n.source}, edited ${n.modified.slice(0, 10)})`);
     const where = [APPLE_ON ? `Apple Notes folder "${NOTES_FOLDER}"` : null, MD_ON ? `markdown folder ${mdRoot()}` : null].filter(Boolean).join(" and ");
     return ok((lines.length ? `Notes in ${where}:\n` + lines.join("\n") : `No notes found in ${where}.`) + (errors.length ? "\n\nProblems: " + errors.join(" ") : ""));
@@ -247,6 +270,7 @@ async function callTool(name, args) {
       if (!r.matches || !r.matches.length) return fail(`No note matches "${args.note}". Use margins_list_notes to see what's there.`);
       return fail(`More than one note matches "${args.note}":\n` + r.matches.map(n => `- ${n.name} (id: ${n.id})`).join("\n") + "\nAsk which one, then call again with its id.");
     }
+    await loadSharedRules();
     const s = strip(await readRaw(r.id));
     const label = r.id.replace(/^(apple|md):/, "");
     logSent({ at: today() + " " + new Date().toTimeString().slice(0, 5), what: label, text: s.text, hidden: s.hidden });

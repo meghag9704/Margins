@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Margins</title>
+<style>
+:root{--ink:#111;--quiet:#6b6b6b;--faint:#b9b9b9;--rule:#e6e6e6;--tint:#f5f5f5;--mark:#fff3a3;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;width:360px;font:13px/1.45 var(--font);color:var(--ink);background:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--rule)}
+header b{font-size:14px}
+nav{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--rule)}
+nav button{border:0;background:none;font:inherit;font-weight:700;color:var(--quiet);padding:4px 10px;border-radius:999px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+main{padding:12px 14px;max-height:460px;overflow:auto;display:grid;gap:10px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff;color:var(--ink);cursor:pointer}
+.btn.dark{background:var(--ink);color:#fff}
+.item{border-bottom:1px solid var(--rule);padding-bottom:10px;display:grid;gap:6px}
+.meta{font-size:11.5px;color:var(--quiet)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--quiet)}
+label.k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+input[type=text],textarea{width:100%;font:inherit;border:1px solid var(--ink);border-radius:4px;padding:6px 8px}
+textarea{min-height:96px;resize:vertical}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:3px 8px 3px 4px;cursor:pointer}
+.chip i{width:14px;height:14px;border-radius:50%;border:1px solid var(--faint);display:inline-block}
+.chip input{margin:0}
+code{font-family:var(--font);font-weight:700;background:var(--mark);padding:0 3px;border-radius:2px}
+.msg{font-size:12px;color:var(--quiet);min-height:16px}
+</style></head>
+<body>
+<header><b>Margins</b><label class="row" style="gap:6px"><input type="checkbox" id="siteOn" checked> <span id="siteName">On here</span></label></header>
+<nav>
+  <button data-t="kept" aria-selected="true">Kept</button>
+  <button data-t="sent" aria-selected="false">Sent</button>
+  <button data-t="rules" aria-selected="false">Rules</button>
+</nav>
+<main id="kept"></main>
+<main id="sent" hidden></main>
+<main id="rules" hidden>
+  <label class="k" for="marker">Marker</label>
+  <input type="text" id="marker" placeholder="//">
+  <div class="muted">Everything after it on a line stays out. Leave empty to turn off.</div>
+  <label class="k">Highlights that mean private</label>
+  <div class="sw" id="hl"></div>
+  <input type="text" id="hlMore" placeholder="Other colors, e.g. #b7e1cd">
+  <label class="k">Text colors that mean private</label>
+  <div class="sw" id="fg"></div>
+  <input type="text" id="fgMore" placeholder="Other colors, e.g. #cc0000">
+  <label class="row"><input type="checkbox" id="strike"> Struck-through text is private</label>
+  <div class="row"><button class="btn dark" id="save">Save rules</button><span class="msg" id="saveMsg"></span></div>
+  <label class="k" for="shared">Margins rules note</label>
+  <div class="muted">The same rules as text. Paste this into a note called <b>Margins rules</b> so the Mac connector and your phone use them too, or paste a note's rules here and press Use these.</div>
+  <textarea id="shared"></textarea>
+  <div class="row"><button class="btn" id="copyShared">Copy</button><button class="btn" id="useShared">Use these</button></div>
+  <div class="muted">Rules sync to Chrome on every computer where you're signed in.</div>
+</main>
+<script src="rules.js"></script>
+<script src="popup.js"></script>
+</body></html>

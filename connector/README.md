@@ -26,6 +26,10 @@ On a Mac, the first time Claude reads Apple Notes, macOS asks whether Claude can
 
 To change your answers later, run the installer again. To remove Margins, run `node install.js --uninstall` from the `connector` folder.
 
+## Your rules in one place
+
+Make a note called **Margins rules** in your Margins folder, or a `Margins rules.md` file in your notes folder, with a line like `marker: [me]`. Margins checks it every time it reads a note, so editing the note changes the marker on every computer where the note syncs. Without the note, Margins uses the marker you chose in the installer.
+
 ## Using it
 
 | Say | What happens |
@@ -44,6 +48,16 @@ To change your answers later, run the installer again. To remove Margins, run `n
 ## Why not a one-click extension file?
 
 Claude also supports one-click extension files (`.mcpb`). In testing, the built-in Node.js that Claude uses for them didn't answer Claude's first message, and Margins timed out. Running Margins with your own Node.js fixed it. `manifest.json` is kept here so the one-click route can come back once that's sorted out.
+
+## Other apps that use connectors (MCP)
+
+The same server works in other tools that run local connectors. Point them at `~/Margins/app/margins-server.js` (the installer puts it there), using the same settings as environment variables.
+
+- **Claude Code** (and agent managers that run it):
+  `claude mcp add margins -e MARGINS_MD_FOLDER=/path/to/notes -- node ~/Margins/app/margins-server.js`
+- **VS Code** (Copilot agent mode) and **Cursor**: add a server called `margins` in their MCP settings with `command: node` and `args: ["~/Margins/app/margins-server.js"]` (use the full path).
+
+In these tools the skill isn't loaded, so Claude relies on the tool descriptions. These are untested so far.
 
 ## For developers
 
