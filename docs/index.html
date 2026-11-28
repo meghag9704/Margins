@@ -45,7 +45,7 @@ a{color:var(--ink)}
 header{padding-block:40px 28px;display:grid;gap:16px}
 .hero-txt{display:grid;gap:16px;align-content:start;max-width:900px}
 .typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;min-height:1.5em;padding:6px 0 10px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:baseline;max-width:900px}
-.typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width .7s ease .5s,color .3s,opacity .7s ease .5s}
+.typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width 1.3s ease .9s,color .5s,opacity 1.3s ease .9s}
 .typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
 .typeline .priv b{background:var(--mark);font-weight:700;padding:0 2px;border-radius:2px}
 .caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);margin-left:2px;align-self:center;animation:blink 1s steps(1) infinite}
@@ -587,16 +587,16 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     function run(){
       var ex=EX[i++%EX.length];
       keep.textContent=""; setPriv(null); priv.classList.remove("gone"); tag.classList.remove("on");
-      type(keep,ex[0],45,function(){
+      type(keep,ex[0],85,function(){
         setTimeout(function(){
           // type the private part after the marker
           var full=ex[1], n=0; setPriv("");
           var tail=priv.lastChild;
-          (function step(){ tail.nodeValue=" "+full.slice(0,++n); if(n<full.length) setTimeout(step,45); else after(); })();
-        },500);
+          (function step(){ tail.nodeValue=" "+full.slice(0,++n); if(n<full.length) setTimeout(step,85); else after(); })();
+        },1000);
       });
       function after(){
-        setTimeout(function(){ priv.classList.add("gone"); setTimeout(function(){ tag.classList.add("on"); },1100); setTimeout(run,3600); },900);
+        setTimeout(function(){ priv.classList.add("gone"); setTimeout(function(){ tag.classList.add("on"); },2200); setTimeout(run,6500); },1800);
       }
     }
     run();
