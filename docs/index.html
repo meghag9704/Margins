@@ -50,7 +50,9 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .doc-title i{width:11px;height:14px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block}
 .stage{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--quiet);border:1px solid var(--faint);border-radius:999px;padding:3px 10px;transition:background .3s,color .3s}
 .stage.final{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;min-height:1.5em;padding:18px 20px 22px;display:flex;flex-wrap:wrap;align-items:baseline}
+.typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px;min-height:calc(4.5em + 40px)}
+.tl{display:flex;flex-wrap:wrap;align-items:baseline;min-height:1.5em;max-height:3.2em;overflow:hidden;transition:max-height 1.3s ease .9s,min-height 1.3s ease .9s,opacity 1.3s ease .9s}
+.tl.gone{max-height:0;min-height:0;opacity:0}
 .typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width 1.3s ease .9s,color .5s,opacity 1.3s ease .9s}
 .typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
 .typeline .priv b{background:var(--mark);font-weight:700;padding:0 2px;border-radius:2px}
@@ -199,9 +201,9 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     <header>
       <div class="hero-txt">
         <h1>Decide what the AI sees from your notes.</h1>
-        <div class="doc" aria-label="Example: you type a note, add // before the private part, and the AI only gets the part before it.">
+        <div class="doc" aria-label="Example: a three-line note. One line has no marks, one is marked partway with //, and one is marked whole. The AI only gets what is not marked.">
           <div class="doc-bar"><span class="doc-title"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
-          <div class="typeline"><span id="tlKeep"></span><span id="tlPriv" class="priv"></span><span class="caret" aria-hidden="true"></span></div>
+          <div class="typeline" id="tlBox"></div>
         </div>
         <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see.</p>
         <p class="lede">Margins is a filter for your notes and documents. It shares only the parts you choose, and it works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
@@ -519,36 +521,47 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     });
   });
 
-  // ---- hero: a line gets typed, a // part is added, then it's left out ----
+  // ---- hero: three lines typed into a doc; marked parts drop out ----
   (function(){
-    var keep=document.getElementById("tlKeep"), priv=document.getElementById("tlPriv"), stage=document.getElementById("tlStage");
+    var box=document.getElementById("tlBox"), stage=document.getElementById("tlStage");
+    if(!box) return;
     function setStage(t,fin){ stage.textContent=t; stage.classList.toggle("final",!!fin); }
-    if(!keep) return;
-    var EX=[
-      ["Hotel in Kyoto, 4 nights","ask Priya about the cost"],
-      ["Deck due Friday, open with the user quote","I'm behind and stressed"],
-      ["Email the landlord about the leak","third time this year"]
-    ];
-    function setPriv(t){ priv.innerHTML=""; if(t==null) return; var b=document.createElement("b"); b.textContent="//"; priv.appendChild(document.createTextNode(" ")); priv.appendChild(b); priv.appendChild(document.createTextNode(" "+t)); }
-    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
-      keep.textContent=EX[0][0]; setPriv(EX[0][1]); priv.classList.add("gone"); setStage("3 · What the AI gets",true); return;
-    }
-    var i=0;
-    function type(el,text,ms,done){ var n=0; (function step(){ el.textContent=text.slice(0,++n); if(n<text.length) setTimeout(step,ms); else done(); })(); }
-    function run(){
-      var ex=EX[i++%EX.length];
-      keep.textContent=""; setPriv(null); priv.classList.remove("gone"); setStage("1 · You type a note");
-      type(keep,ex[0],85,function(){
-        setTimeout(function(){
-          // type the private part after the marker
-          var full=ex[1], n=0; setPriv(""); setStage("2 · You add // before the private part");
-          var tail=priv.lastChild;
-          (function step(){ tail.nodeValue=" "+full.slice(0,++n); if(n<full.length) setTimeout(step,85); else after(); })();
-        },1000);
+    // [what stays, what's private]
+    var LINES=[["Hotel in Kyoto, 4 nights",""],["Flights land March 3"," ask Priya to pick me up"],["","budget is tight because of rent"]];
+    var caret=document.createElement("span"); caret.className="caret"; caret.setAttribute("aria-hidden","true");
+    var rows=[];
+    function build(){
+      box.textContent=""; rows=LINES.map(function(){
+        var r=document.createElement("div"); r.className="tl";
+        var k=document.createElement("span"), p=document.createElement("span"); p.className="priv";
+        r.appendChild(k); r.appendChild(p); box.appendChild(r); return {r:r,k:k,p:p};
       });
-      function after(){
-        setTimeout(function(){ setStage("3 · What the AI gets",true); priv.classList.add("gone"); setTimeout(run,6500); },1800);
-      }
+    }
+    function privText(i,t){ // // in yellow, then the private words
+      var p=rows[i].p; p.textContent="";
+      var lead=LINES[i][0]?" ":"", b=document.createElement("b"); b.textContent="//";
+      p.appendChild(document.createTextNode(lead)); p.appendChild(b); var tail=document.createTextNode(""); p.appendChild(tail); return tail;
+    }
+    function finalState(){
+      build(); LINES.forEach(function(l,i){ rows[i].k.textContent=l[0]; if(l[1]){ privText(i).nodeValue=" "+l[1].trim(); rows[i].p.classList.add("gone"); if(!l[0]) rows[i].r.classList.add("gone"); } });
+      setStage("3 · What the AI gets",true);
+    }
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ finalState(); return; }
+    var MS=85;
+    function type(node,text,done,prop){ var n=0; (function step(){ var v=text.slice(0,++n); if(prop) node[prop]=v; else node.nodeValue=v; if(n<text.length) setTimeout(step,MS); else done(); })(); }
+    function seq(fns){ var i=0; (function next(){ if(i<fns.length) fns[i++](next); })(); }
+    function wait(ms){ return function(next){ setTimeout(next,ms); }; }
+    function run(){
+      build(); setStage("1 · You type a note");
+      seq([
+        function(next){ rows[0].r.appendChild(caret); type(rows[0].k,LINES[0][0],next,"textContent"); }, wait(500),
+        function(next){ rows[1].r.appendChild(caret); type(rows[1].k,LINES[1][0],next,"textContent"); }, wait(900),
+        function(next){ setStage("2 · You add // before the private parts"); type(privText(1)," "+LINES[1][1].trim(),next); }, wait(600),
+        function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1800),
+        function(next){ setStage("3 · What the AI gets",true); caret.remove();
+          rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); next(); },
+        wait(7000), function(){ run(); }
+      ]);
     }
     run();
   })();
