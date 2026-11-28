@@ -43,6 +43,23 @@ a{color:var(--ink)}
 .tabs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 header{padding-block:40px 28px;display:grid;gap:16px}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:28px}}
+.hero-txt{display:grid;gap:16px;align-content:start}
+.paper{margin:0;border:1px solid var(--ink);border-radius:6px;background:var(--paper);display:grid}
+.paper-h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.paper-body{position:relative;padding:16px 16px 14px;font-size:18px;line-height:1.9}
+.ink{position:absolute;inset:0;pointer-events:none}
+.ink svg{position:absolute;overflow:visible}
+.seg{position:relative;cursor:pointer;border-radius:2px}
+.seg:hover{background:var(--tint)}
+.seg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ink path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seg.x{color:var(--quiet)}
+@media (prefers-reduced-motion:no-preference){.ink path.new{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:scratch .55s ease-out forwards;animation-delay:var(--d,0s)}}
+@keyframes scratch{to{stroke-dashoffset:0}}
+.paper-out{border-top:1px solid var(--rule);padding:12px 16px 14px;display:grid;gap:4px;background:var(--tint);border-radius:0 0 6px 6px}
+.paper-out p{font-size:15px;white-space:pre-line}
 .lede{font-size:19px;margin:0;max-width:46em}
 .lede span{color:var(--quiet)}
 section{padding-block:40px;border-top:1px solid var(--rule);display:grid;gap:24px}
@@ -179,9 +196,16 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
 
   <!-- ================= ABOUT ================= -->
   <main id="about">
-    <header>
-      <h1>Decide what the AI sees from your notes.</h1>
-      <p class="lede">Mark the private parts of a note the way you already do. Margins takes them out on your own device before Claude, ChatGPT, Gemini or Copilot sees anything. Keep the useful parts of the answer back in your notes. <span>No new app, no account, no API key.</span></p>
+    <header class="hero">
+      <div class="hero-txt">
+        <h1>Decide what the AI sees from your notes.</h1>
+        <p class="lede">Mark the private parts of a note the way you already do. Margins takes them out on your own device before Claude, ChatGPT, Gemini or Copilot sees anything. Keep the useful parts of the answer back in your notes. <span>No new app, no account, no API key.</span></p>
+      </div>
+      <figure class="paper" aria-label="A note with private parts scratched out">
+        <div class="paper-h"><span class="label" style="color:var(--ink)">Thursday</span><span class="count">Tap a phrase to scratch it out</span></div>
+        <div id="heroNote" class="paper-body"></div>
+        <div class="paper-out"><span class="label">The AI gets</span><p id="heroOut"></p></div>
+      </figure>
     </header>
 
     <section aria-labelledby="try">
@@ -551,6 +575,66 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
       try { navigator.clipboard.writeText(t).then(done, fallback); } catch(e){ fallback(); }
     });
   });
+
+  // ---- hero: a note with scratched-out parts ----
+  (function(){
+    var LINES=[
+      [["Call with Dana about the launch",0]],
+      [["She wants the deck by Friday",0],[" and I'm already behind",1]],
+      [["I think I'm underpaid for this project",1]],
+      [["Open with the user quote, cut slide 6",0]],
+      [["Ask Ravi for the numbers",0],[" he still owes me lunch",1]]
+    ];
+    var box=document.getElementById("heroNote"), out=document.getElementById("heroOut");
+    if(!box) return;
+    var ink=document.createElement("div"); ink.className="ink"; ink.setAttribute("aria-hidden","true");
+    var NS="http://www.w3.org/2000/svg";
+    function rng(seed){ return function(){ seed=(seed*9301+49297)%233280; return seed/233280; }; }
+    // A hand scratch: tight back-and-forth loops across the words.
+    function scribble(w,h,r){
+      var mid=h/2, amp=h*0.28, x=2, d="M"+x+" "+(mid+(r()-.5)*4).toFixed(1), up=true;
+      while(x<w-2){ x=Math.min(w-2,x+4+r()*3.5); d+=" L"+x.toFixed(1)+" "+(mid+(up?-amp:amp)+(r()-.5)*3).toFixed(1); up=!up; }
+      return d;
+    }
+    function draw(fresh){
+      ink.textContent="";
+      var base=box.getBoundingClientRect(), k=0;
+      box.querySelectorAll(".seg.x").forEach(function(s,si){
+        [].forEach.call(s.getClientRects(),function(rc){
+          var w=rc.width, h=rc.height; if(w<4) return;
+          var svg=document.createElementNS(NS,"svg"), p=document.createElementNS(NS,"path");
+          svg.setAttribute("width",w+6); svg.setAttribute("height",h);
+          svg.style.left=(rc.left-base.left-3)+"px"; svg.style.top=(rc.top-base.top)+"px";
+          p.setAttribute("d",scribble(w+6,h,rng(Number(s.dataset.i)*31+k+3)));
+          if(fresh.indexOf(s)>=0){ p.classList.add("new"); p.style.setProperty("--len",Math.ceil(w*2.6+40)); p.style.setProperty("--d",(fresh.length>1?fresh.indexOf(s)*0.35:0)+"s"); }
+          svg.appendChild(p); ink.appendChild(svg); k++;
+        });
+      });
+    }
+    function update(){
+      out.textContent=[].map.call(box.querySelectorAll(".nl"),function(line){
+        return [].filter.call(line.children,function(s){return !s.classList.contains("x")}).map(function(s){return s.dataset.t}).join("").trim();
+      }).filter(Boolean).join("\n") || "Nothing.";
+    }
+    var i=0, first=[];
+    LINES.forEach(function(line){
+      var row=document.createElement("div"); row.className="nl";
+      line.forEach(function(seg){
+        var s=document.createElement("span"); s.className="seg"; s.textContent=seg[0]; s.dataset.t=seg[0]; s.dataset.i=i++;
+        s.tabIndex=0; s.setAttribute("role","button"); s.setAttribute("aria-pressed",seg[1]?"true":"false");
+        if(seg[1]){ s.classList.add("x"); first.push(s); }
+        s.addEventListener("click",function(){ var on=!s.classList.contains("x"); s.classList.toggle("x",on); s.setAttribute("aria-pressed",on); draw(on?[s]:[]); update(); });
+        s.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); s.click(); } });
+        row.appendChild(s);
+      });
+      box.appendChild(row);
+    });
+    box.appendChild(ink);
+    var rt; window.addEventListener("resize",function(){ clearTimeout(rt); rt=setTimeout(function(){ draw([]); },100); });
+    var go=function(){ requestAnimationFrame(function(){ draw(first); }); };
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(go); else go();
+    update();
+  })();
 
   // ---- demo ----
   var SAMPLE="Japan trip\nFlights booked for March 3\n§ budget is tight because of rent\nHotel in Kyoto, 4 nights § ask Priya about her friend\nSee https://example.com/ryokan for the ryokan\nWant: temples, a cooking class\n§ don't tell mom the dates yet";
