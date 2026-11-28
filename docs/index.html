@@ -204,14 +204,13 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
       <div class="head">
         <div class="label" id="try">Try it</div>
         <h2>Type something. Add a //. Watch it disappear.</h2>
-        <p class="muted">The left side is your note. The right side is the only thing the AI ever sees.</p>
+        <p class="muted">The left side is your note. The right side is the only thing the AI ever sees. Why <code>//</code>? In code, it marks a note for people that the computer skips. Same idea here.</p>
       </div>
       <div class="markerRow">
         <label for="mk"><b>Pick your marker</b></label>
         <input id="mk" value="//" aria-describedby="mkhelp">
-        <span class="muted" id="mkhelp">Already mark things your own way? Use that. Try <b>[me]</b> or <b>PRIVATE:</b></span>
+        <span class="muted" id="mkhelp">Use whatever you already use, like <b>[me]</b>. Set it once and it follows you across devices.</span>
       </div>
-      <p class="muted" style="max-width:900px"><b style="color:var(--ink)">Set it once.</b> Write your marker in a note called <b style="color:var(--ink)">Margins rules</b>, like <code>marker: [me]</code>. It moves with your notes, so every computer where that note shows up uses the same marker. The Chrome extension keeps your rules in step across your browsers too. The iPhone and Google Docs versions don't read the note yet.</p>
       <div class="demo">
         <div class="pane">
           <div class="pane-h"><span class="label">Your note</span><span class="count">Editable</span></div>
@@ -226,101 +225,35 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
         <button id="v-clean" aria-pressed="true">Show what's sent</button>
         <button id="v-diff" aria-pressed="false">Show what's left out</button>
       </div>
-      <div class="key">
-        <span><i class="dot vis"></i>Sent</span>
-        <span><i class="dot part"></i>Partly hidden</span>
-        <span><i class="dot hid"></i>Hidden</span>
-      </div>
-    </section>
-
-    <section aria-labelledby="rule">
-      <div class="head">
-        <div class="label" id="rule">The marker</div>
-        <h2>// is borrowed from code. You can use your own.</h2>
-        <p>In most programming languages, <code>//</code> starts a comment: a note for people that the computer skips. Margins uses it the same way. Anything after it is for you, and the AI skips it.</p>
-        <p>If you already mark private things another way, use that instead. Pick any marker, like <code>[me]</code> or <code>PRIVATE:</code>. In Google Docs, a highlight color, text color or strikethrough can mean private too.</p>
-      </div>
-      <div class="rules">
-        <div class="rule"><div class="in">// my budget is tight this month</div><div class="out">Whole line hidden</div></div>
-        <div class="rule"><div class="in">Hotel in Kyoto, 4 nights // ask Priya first</div><div class="out">The AI sees "Hotel in Kyoto, 4 nights"</div></div>
-        <div class="rule"><div class="in">https://example.com/ryokan</div><div class="out">Links come through whole</div></div>
-        <div class="rule"><div class="in">Call the venue <span class="hl">and mention the discount</span></div><div class="out">Google Docs, with yellow set as private: the AI sees "Call the venue"</div></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="use">
-      <div class="head">
-        <div class="label" id="use">In use</div>
-        <h2>You keep using your AI the way you already do.</h2>
-        <p class="muted">An example conversation in the Claude desktop app, with Margins on.</p>
-      </div>
-      <div class="chat">
-        <div class="msg me">Use my Japan trip note. What am I missing?</div>
-        <div class="tool">Margins read “Japan trip”, 3 private parts removed</div>
-        <div class="msg ai">A few gaps:
-          <ul>
-            <li>No rail pass yet. For Tokyo to Kyoto and back, check whether a pass beats two single tickets.</li>
-            <li class="kept">Book the cooking class early. The small ones fill up two to three weeks out.</li>
-            <li>Nothing planned for the last day, near the airport.</li>
-          </ul>
-        </div>
-        <div class="msg me">Keep the cooking class one.</div>
-        <div class="msg ai">Kept. Saved to your Kept note and the end of “Japan trip”.</div>
-        <div class="msg me">What did you send?</div>
-        <div class="msg ai">The note, word for word, without the three parts you hid. It's also in the log on your computer.</div>
-      </div>
-      <div class="note" aria-label="Kept note">
-        <div class="label" style="color:var(--ink)">Kept</div>
-        <div class="meta"><b>AI · Nov 16</b> · what am I missing · from “Japan trip”</div>
-        <div><span class="hl">Book the cooking class early. The small ones fill up two to three weeks out.</span></div>
-      </div>
     </section>
 
     <section aria-labelledby="how">
       <div class="head">
         <div class="label" id="how">How it works</div>
-        <h2>Four things you can do.</h2>
+        <h2>Hide, ask, keep, check.</h2>
       </div>
       <div class="four">
-        <div><h3>Hide</h3><p>Mark it your way: <code>//</code>, your own marker, or a highlight in Google Docs.</p><p class="say">Taken out on your device, before the AI reads it.</p></div>
-        <div><h3>Ask</h3><p>Ask about the note.</p><p class="say">“Use my trip note…”</p></div>
-        <div><h3>Keep</h3><p>Save the part of the answer you want.</p><p class="say">“Keep the second point.”</p></div>
-        <div><h3>Check</h3><p>See what was sent, word for word.</p><p class="say">“What did you send?”</p></div>
+        <div><h3>Hide</h3><p class="say">Mark it, and it never leaves your device.</p></div>
+        <div><h3>Ask</h3><p class="say">Use your AI like you already do.</p></div>
+        <div><h3>Keep</h3><p class="say">Save the good parts back to your notes.</p></div>
+        <div><h3>Check</h3><p class="say">See exactly what was sent.</p></div>
       </div>
     </section>
 
     <section aria-labelledby="trust">
       <div class="head">
         <div class="label" id="trust">Privacy</div>
-        <h2>What Margins protects, and what it can't.</h2>
+        <h2>Nothing you mark leaves your device.</h2>
       </div>
-      <div class="tbl">
-        <table>
-          <tbody>
-            <tr><td>Protects</td><td>Text you marked private never reaches the AI through Margins. Margins reads only the folder or doc you choose. There's no Margins server, so nothing goes to us.</td></tr>
-            <tr><td>Can't protect</td><td>Anything the AI gets another way, such as another notes connector, an attached file or a pasted note. And once text reaches the AI, that company's settings decide what happens to it.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p class="col">Margins doesn't send anything to us. It just can't stop the AI from seeing things you give it another way, like an attached file.</p>
     </section>
 
     <section aria-labelledby="where">
       <div class="head">
         <div class="label" id="where">Where it runs</div>
-        <h2>Public beta, December 2026.</h2>
+        <h2>Free and open, in beta from December 2026.</h2>
       </div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th scope="col">Where</th><th scope="col">How</th><th scope="col">Works with</th></tr></thead>
-          <tbody>
-            <tr><td>Mac</td><td>A connector for the Claude desktop app. Reads Apple Notes, Obsidian or a folder of notes.</td><td>Claude</td></tr>
-            <tr><td>Windows</td><td>The same connector. Reads Obsidian or a folder of notes.</td><td>Claude</td></tr>
-            <tr><td>Google Docs</td><td>A sidebar in the doc. Highlights, colors and strikethrough can mark private parts.</td><td>Any AI</td></tr>
-            <tr><td>iPhone</td><td>Two share-sheet shortcuts, Ask and Keep.</td><td>Any AI</td></tr>
-            <tr><td>Chrome</td><td>An extension for claude.ai, chatgpt.com, gemini.google.com and Copilot. Cleans what you paste, including highlights from Google Docs.</td><td>Any of those four</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <p class="col">Chrome, Mac, Windows, Google Docs and iPhone. Works with Claude, ChatGPT, Gemini and Copilot.</p>
       <div class="row"><a class="btn dark" href="#install">How to install</a><a class="btn" href="REPO_URL">Margins on GitHub</a></div>
     </section>
   </main>
