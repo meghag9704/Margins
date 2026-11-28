@@ -143,7 +143,7 @@ th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rul
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700}
 td:first-child{font-weight:700;white-space:nowrap}
 
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:900px;margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:900px}
 @media (max-width:640px){.two{grid-template-columns:1fr}}
 .two > div{display:flex;gap:14px;align-items:flex-start;border-top:2px solid var(--ink);padding-top:14px}
 .two .num{font-size:28px;font-weight:700;line-height:1}
@@ -247,11 +247,12 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
           </div>
         </div>
         <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. And when AI gives you something useful, easily add it back to your notes for reference.</p>
-        <p class="lede">Margins is a filter between your notes and AI, both ways. It shares only the parts you choose, brings back only the parts of a response you want to keep, and works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
+        <div class="label" style="margin-top:12px">Margins is a filter</div>
         <div class="two">
-          <div><span class="num">1</span><div><h3>Hide what you don't want AI to see</h3><p class="muted">Mark it in your notes. It never leaves your device, and you can always check exactly what was sent.</p></div></div>
-          <div><span class="num">2</span><div><h3>Keep what AI gets right</h3><p class="muted">Save the useful parts of an answer back into your notes, labeled as AI, for next time.</p></div></div>
+          <div><span class="num">1</span><div><h3>Hide what you don't want AI to see</h3><p class="muted">It shares only the parts you choose. Mark what's private in your notes and it never leaves your device.</p></div></div>
+          <div><span class="num">2</span><div><h3>Keep what AI gets right</h3><p class="muted">It brings back only the parts of a response you want to keep, labeled as AI, right in your notes.</p></div></div>
         </div>
+        <p class="muted">Works inside the apps you already use. No new app, no account, nothing stored on our end.</p>
       </div>
     </header>
 
