@@ -53,6 +53,8 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px;min-height:calc(4.5em + 40px)}
 .tl{display:flex;flex-wrap:wrap;align-items:baseline;min-height:1.5em;max-height:3.2em;overflow:hidden;transition:max-height 1.3s ease .9s,min-height 1.3s ease .9s,opacity 1.3s ease .9s}
 .tl.gone{max-height:0;min-height:0;opacity:0}
+.kept-line{align-items:center;gap:10px}
+.ai-tag{font-size:12px;font-weight:700;letter-spacing:.06em;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;line-height:1.4}
 .typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width 1.3s ease .9s,color .5s,opacity 1.3s ease .9s}
 .typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
 .typeline .priv b{background:var(--mark);font-weight:700;padding:0 2px;border-radius:2px}
@@ -221,13 +223,13 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
   <main id="about">
     <header>
       <div class="hero-txt">
-        <h1>Decide what the AI sees from your notes.</h1>
-        <div class="doc" aria-label="Example: a three-line note. One line has no marks, one is marked partway with //, and one is marked whole. The AI only gets what is not marked.">
+        <h1>Hide what AI shouldn't see. Keep what it gets right.</h1>
+        <div class="doc" aria-label="Example: a three-line note. One line has no marks, one is marked partway with //, and one is marked whole. The AI only gets what is not marked, and a useful line from its answer is kept back in the note.">
           <div class="doc-bar"><span class="doc-title"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
           <div class="typeline" id="tlBox"></div>
         </div>
-        <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see.</p>
-        <p class="lede">Margins is a filter for your notes and documents. It shares only the parts you choose, and it works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
+        <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. When it says something useful, keep it in your notes for next time.</p>
+        <p class="lede">Margins is a filter between your notes and AI, both ways. It shares only the parts you choose, brings back only the parts you keep, and works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
         <div class="two">
           <div><span class="num">1</span><div><h3>Hide what you don't want AI to see</h3><p class="muted">Mark it in your notes. It never leaves your device, and you can always check exactly what was sent.</p></div></div>
           <div><span class="num">2</span><div><h3>Keep what AI gets right</h3><p class="muted">Save the useful parts of an answer back into your notes, labeled as AI, for next time.</p></div></div>
@@ -633,7 +635,12 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
         function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1800),
         function(next){ setStage("3 · What the AI gets",true); caret.remove();
           rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); next(); },
-        wait(7000), function(){ run(); }
+        wait(2600),
+        function(next){ setStage("4 · You keep what's useful",true);
+          var r=document.createElement("div"); r.className="tl kept-line"; var tag=document.createElement("span"); tag.className="ai-tag"; tag.textContent="AI";
+          var k=document.createElement("span"); k.className="hl"; r.appendChild(tag); r.appendChild(k); r.appendChild(caret); box.appendChild(r);
+          type(k,"Book the ryokan early, it fills up a month out",function(){ caret.remove(); next(); },"textContent"); },
+        wait(6000), function(){ run(); }
       ]);
     }
     run();
