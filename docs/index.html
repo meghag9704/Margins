@@ -170,6 +170,9 @@ ol.how > li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr)
 .act b{font-weight:700}
 .hl{background:var(--mark)}
 .cursor{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flow .pill{font-size:14px;padding:6px 14px}
+.flow .arr{font-size:18px;color:var(--quiet)}
 .illus{font-size:12px;color:var(--quiet);max-width:720px}
 
 footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;color:var(--quiet);display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
@@ -199,6 +202,21 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
         <p class="lede">Margins is a filter for your notes and documents. It shares only the parts you choose, and it works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
       </div>
     </header>
+
+    <section aria-labelledby="trust">
+      <div class="head">
+        <div class="label" id="trust">Why a filter</div>
+        <h2>AI sees everything you give it. Margins sits in between.</h2>
+      </div>
+      <div class="flow" aria-label="Your notes go through Margins, which removes what you marked, then to the AI">
+        <span class="pill">Your notes</span><span class="arr">→</span><span class="pill dark">Margins removes what you marked</span><span class="arr">→</span><span class="pill">Claude, ChatGPT, Gemini, Copilot</span>
+      </div>
+      <div class="col" style="display:grid;gap:12px">
+        <p>When you upload a file to AI or give it access to a whole folder, it can see everything. But what if part of a document is confidential? What if some notes are just for you, or there's an edit you don't want AI to see?</p>
+        <p>Mark those parts. Margins filters them out before the AI gets anything, and you still use AI on the rest.</p>
+        <p class="muted">For example: make a folder in Apple Notes called Margins, and give Claude that folder through Margins instead of all your notes. Claude reads what's in it, minus anything you marked. Nothing comes to us.</p>
+      </div>
+    </section>
 
     <section aria-labelledby="try">
       <div class="head">
@@ -240,13 +258,6 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
       </div>
     </section>
 
-    <section aria-labelledby="trust">
-      <div class="head">
-        <div class="label" id="trust">Privacy</div>
-        <h2>Nothing you mark leaves your device.</h2>
-      </div>
-      <p class="col">Margins doesn't send anything to us. One catch: if you also upload the whole file to the AI yourself, it sees everything, including the parts you marked.</p>
-    </section>
 
     <section aria-labelledby="where">
       <div class="head">
