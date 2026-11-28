@@ -203,12 +203,13 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     <section aria-labelledby="try">
       <div class="head">
         <div class="label" id="try">Try it</div>
-        <h2>Edit the note. The right side is all the AI gets.</h2>
+        <h2>Type something. Add a //. Watch it disappear.</h2>
+        <p class="muted">The left side is your note. The right side is the only thing the AI ever sees.</p>
       </div>
       <div class="markerRow">
-        <label for="mk"><b>Your marker</b></label>
+        <label for="mk"><b>Pick your marker</b></label>
         <input id="mk" value="//" aria-describedby="mkhelp">
-        <span class="muted" id="mkhelp">Try <b>[me]</b> or <b>PRIVATE:</b></span>
+        <span class="muted" id="mkhelp">Already mark things your own way? Use that. Try <b>[me]</b> or <b>PRIVATE:</b></span>
       </div>
       <div class="demo">
         <div class="pane">
@@ -216,13 +217,13 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
           <textarea id="note" aria-label="Your note" spellcheck="false"></textarea>
         </div>
         <div class="pane" aria-live="polite">
-          <div class="pane-h"><span class="label">What the AI sees</span><span class="count" id="count"></span></div>
+          <div class="pane-h"><span class="label">What the AI gets</span><span class="count" id="count"></span></div>
           <div class="sees" id="sees"></div>
         </div>
       </div>
       <div class="toggle" role="group" aria-label="View">
         <button id="v-clean" aria-pressed="true">Show what's sent</button>
-        <button id="v-diff" aria-pressed="false">Show what's removed</button>
+        <button id="v-diff" aria-pressed="false">Show what's left out</button>
       </div>
       <div class="key">
         <span><i class="dot vis"></i>Sent</span>
