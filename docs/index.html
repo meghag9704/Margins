@@ -50,10 +50,25 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .doc-title i{width:11px;height:14px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block}
 .stage{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--quiet);border:1px solid var(--faint);border-radius:999px;padding:3px 10px;transition:background .3s,color .3s}
 .stage.final{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px;min-height:calc(4.5em + 40px)}
+.doc-body{position:relative;min-height:330px}
+.view{transition:opacity .5s ease}
+.view.off{opacity:0;pointer-events:none;position:absolute;inset:0}
+.typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px}
+.chatmock{padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.bub{max-width:78%;padding:10px 14px;border-radius:14px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;white-space:pre-line}
+.bub.shown{opacity:1;transform:none}
+.bub.me{align-self:flex-end;background:var(--tint)}
+.bub.ai{align-self:flex-start;border:1px solid var(--rule);position:relative;white-space:normal}
+.bub .who{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-bottom:4px}
+.sel{background-image:linear-gradient(var(--mark),var(--mark));background-repeat:no-repeat;background-size:0% 100%;transition:background-size 1.2s ease}
+.sel.on{background-size:100% 100%}
+.keepbtn{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:2px 10px;opacity:0;transition:opacity .3s,background .2s,color .2s;vertical-align:middle}
+.keepbtn.shown{opacity:1}
+.keepbtn.press{background:var(--ink);color:var(--paper)}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 .tl{display:flex;flex-wrap:wrap;align-items:baseline;min-height:1.5em;max-height:3.2em;overflow:hidden;transition:max-height 1.3s ease .9s,min-height 1.3s ease .9s,opacity 1.3s ease .9s}
 .tl.gone{max-height:0;min-height:0;opacity:0}
-.kept-line{align-items:center;gap:10px}
+.kept-line{align-items:center;gap:10px;max-height:none}
 .ai-tag{font-size:12px;font-weight:700;letter-spacing:.06em;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;line-height:1.4}
 .typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width 1.3s ease .9s,color .5s,opacity 1.3s ease .9s}
 .typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
@@ -224,9 +239,12 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     <header>
       <div class="hero-txt">
         <h1>Hide what AI shouldn't see. Keep what it gets right.</h1>
-        <div class="doc" aria-label="Example: a three-line note. One line has no marks, one is marked partway with //, and one is marked whole. The AI only gets what is not marked, and a useful line from its answer is kept back in the note.">
-          <div class="doc-bar"><span class="doc-title"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
-          <div class="typeline" id="tlBox"></div>
+        <div class="doc" role="img" aria-label="The whole cycle: you type a note and mark private parts with //. Those parts drop out. The rest goes to your AI with your question. You highlight a useful part of the answer and press Keep, and it lands back in your note, labeled AI.">
+          <div class="doc-bar"><span class="doc-title" id="tlTitle"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
+          <div class="doc-body">
+            <div class="typeline view" id="tlBox"></div>
+            <div class="chatmock view off" id="tlChat"></div>
+          </div>
         </div>
         <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. When it says something useful, keep it in your notes for next time.</p>
         <p class="lede">Margins is a filter between your notes and AI, both ways. It shares only the parts you choose, brings back only the parts you keep, and works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
@@ -596,51 +614,60 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     });
   });
 
-  // ---- hero: three lines typed into a doc; marked parts drop out ----
+  // ---- hero: the whole cycle — note, hide, send, answer, keep, back in the note ----
   (function(){
-    var box=document.getElementById("tlBox"), stage=document.getElementById("tlStage");
+    var box=document.getElementById("tlBox"), chat=document.getElementById("tlChat"), stage=document.getElementById("tlStage"), title=document.getElementById("tlTitle");
     if(!box) return;
     function setStage(t,fin){ stage.textContent=t; stage.classList.toggle("final",!!fin); }
-    // [what stays, what's private]
+    function setTitle(t){ title.innerHTML='<i></i>'; title.appendChild(document.createTextNode(t)); }
+    function show(v){ box.classList.toggle("off",v!=="note"); chat.classList.toggle("off",v!=="chat"); }
     var LINES=[["Hotel in Kyoto, 4 nights",""],["Flights land March 3"," ask Priya to pick me up"],["","budget is tight because of rent"]];
+    var KEEP="Book the ryokan early, it fills up a month out.";
     var caret=document.createElement("span"); caret.className="caret"; caret.setAttribute("aria-hidden","true");
     var rows=[];
+    function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
     function build(){
-      box.textContent=""; rows=LINES.map(function(){
-        var r=document.createElement("div"); r.className="tl";
-        var k=document.createElement("span"), p=document.createElement("span"); p.className="priv";
-        r.appendChild(k); r.appendChild(p); box.appendChild(r); return {r:r,k:k,p:p};
-      });
+      box.textContent=""; rows=LINES.map(function(){ var r=el("div","tl"), k=el("span"), p=el("span","priv"); r.appendChild(k); r.appendChild(p); box.appendChild(r); return {r:r,k:k,p:p}; });
     }
-    function privText(i,t){ // // in yellow, then the private words
-      var p=rows[i].p; p.textContent="";
-      var lead=LINES[i][0]?" ":"", b=document.createElement("b"); b.textContent="//";
-      p.appendChild(document.createTextNode(lead)); p.appendChild(b); var tail=document.createTextNode(""); p.appendChild(tail); return tail;
-    }
+    function privText(i){ var p=rows[i].p; p.textContent=""; var b=el("b",null,"//"); p.appendChild(document.createTextNode(LINES[i][0]?" ":"")); p.appendChild(b); var t=document.createTextNode(""); p.appendChild(t); return t; }
+    function keptLine(){ var r=el("div","tl kept-line"); r.appendChild(el("span","ai-tag","AI")); r.appendChild(el("span","hl",KEEP)); return r; }
     function finalState(){
-      build(); LINES.forEach(function(l,i){ rows[i].k.textContent=l[0]; if(l[1]){ privText(i).nodeValue=" "+l[1].trim(); rows[i].p.classList.add("gone"); if(!l[0]) rows[i].r.classList.add("gone"); } });
-      setStage("3 · What the AI gets",true);
+      build(); LINES.forEach(function(l,i){ rows[i].k.textContent=l[0]; if(!l[0]) rows[i].r.classList.add("gone"); });
+      box.appendChild(keptLine()); setStage("Your note, after",true); show("note");
     }
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ finalState(); return; }
-    var MS=85;
+    var MS=80;
     function type(node,text,done,prop){ var n=0; (function step(){ var v=text.slice(0,++n); if(prop) node[prop]=v; else node.nodeValue=v; if(n<text.length) setTimeout(step,MS); else done(); })(); }
     function seq(fns){ var i=0; (function next(){ if(i<fns.length) fns[i++](next); })(); }
     function wait(ms){ return function(next){ setTimeout(next,ms); }; }
+    var ans, sel, kb;
     function run(){
-      build(); setStage("1 · You type a note");
+      build(); chat.textContent=""; show("note"); setTitle("Trip notes"); setStage("1 · You type a note");
       seq([
-        function(next){ rows[0].r.appendChild(caret); type(rows[0].k,LINES[0][0],next,"textContent"); }, wait(500),
-        function(next){ rows[1].r.appendChild(caret); type(rows[1].k,LINES[1][0],next,"textContent"); }, wait(900),
-        function(next){ setStage("2 · You add // before the private parts"); type(privText(1)," "+LINES[1][1].trim(),next); }, wait(600),
-        function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1800),
-        function(next){ setStage("3 · What the AI gets",true); caret.remove();
-          rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); next(); },
-        wait(2600),
-        function(next){ setStage("4 · You keep what's useful",true);
-          var r=document.createElement("div"); r.className="tl kept-line"; var tag=document.createElement("span"); tag.className="ai-tag"; tag.textContent="AI";
-          var k=document.createElement("span"); k.className="hl"; r.appendChild(tag); r.appendChild(k); r.appendChild(caret); box.appendChild(r);
-          type(k,"Book the ryokan early, it fills up a month out",function(){ caret.remove(); next(); },"textContent"); },
-        wait(6000), function(){ run(); }
+        function(next){ rows[0].r.appendChild(caret); type(rows[0].k,LINES[0][0],next,"textContent"); }, wait(400),
+        function(next){ rows[1].r.appendChild(caret); type(rows[1].k,LINES[1][0],next,"textContent"); }, wait(700),
+        function(next){ setStage("2 · You mark private parts with //"); type(privText(1)," "+LINES[1][1].trim(),next); }, wait(400),
+        function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1400),
+        function(next){ setStage("3 · They drop out",true); caret.remove(); rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); next(); },
+        wait(3000),
+        // to the chat
+        function(next){ show("chat"); setTitle("Your AI chat"); setStage("4 · You send the rest");
+          var me=el("div","bub me"); me.appendChild(el("span","who","You")); me.appendChild(document.createTextNode("What am I missing?\n\nHotel in Kyoto, 4 nights\nFlights land March 3"));
+          chat.appendChild(me); setTimeout(function(){ me.classList.add("shown"); },60); next(); },
+        wait(2400),
+        function(next){ setStage("5 · It answers");
+          ans=el("div","bub ai"); ans.appendChild(el("span","who","AI")); var d=el("span","dots"); d.innerHTML="<i></i><i></i><i></i>"; ans.appendChild(d);
+          chat.appendChild(ans); setTimeout(function(){ ans.classList.add("shown"); },60);
+          setTimeout(function(){ ans.removeChild(d); ans.appendChild(document.createTextNode("Looks good so far. Two things: "));
+            sel=el("span","sel",KEEP); ans.appendChild(sel); ans.appendChild(document.createTextNode(" Also check the train from the airport."));
+            kb=el("span","keepbtn","Keep"); next(); },1400); },
+        wait(2200),
+        function(next){ setStage("6 · You highlight it and press Keep",true); sel.classList.add("on"); setTimeout(function(){ sel.parentNode.insertBefore(kb, sel.nextSibling); setTimeout(function(){ kb.classList.add("shown"); },50); },1300); setTimeout(function(){ kb.classList.add("press"); next(); },2600); },
+        wait(900),
+        // back to the note
+        function(next){ show("note"); setTitle("Trip notes"); setStage("7 · It's back in your note",true);
+          var r=keptLine(); r.style.opacity="0"; r.style.transition="opacity .6s"; box.appendChild(r); setTimeout(function(){ r.style.opacity="1"; },300); next(); },
+        wait(6500), function(){ run(); }
       ]);
     }
     run();
