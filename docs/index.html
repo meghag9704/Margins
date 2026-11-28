@@ -126,6 +126,19 @@ th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rul
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700}
 td:first-child{font-weight:700;white-space:nowrap}
 
+/* use it */
+.mini{font-size:12px;padding:3px 10px}
+.mini.dark{background:var(--ink);color:var(--paper)}
+.ask{display:grid;gap:12px;max-width:900px}
+.field{font:inherit;font-size:16px;width:100%;border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;color:var(--ink);background:var(--paper)}
+.field:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kept-list{padding:14px;display:grid;gap:12px;align-content:start}
+.kept-item{border-bottom:1px solid var(--rule);padding-bottom:10px;display:grid;gap:4px}
+.kept-item .meta{font-size:12px;color:var(--quiet)}
+.log{display:grid;gap:12px}
+.log-item{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:grid;gap:6px}
+.log-item pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px;overflow-wrap:anywhere}
+.log-item .meta{font-size:12px;color:var(--quiet)}
 /* install */
 .picker{display:flex;gap:8px;flex-wrap:wrap}
 .need{background:var(--tint);border-radius:6px;padding:16px;display:grid;gap:6px}
@@ -194,6 +207,7 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     <div class="brand">Margins</div>
     <nav class="tabs" aria-label="Pages">
       <a href="#about" id="t-about" aria-current="page">About</a>
+      <a href="#use" id="t-use">Use it</a>
       <a href="#install" id="t-install">Install</a>
     </nav>
   </div>
@@ -273,7 +287,68 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
         <h2>Free and open, in beta from December 2026.</h2>
       </div>
       <p class="col">Chrome, Mac, Windows, Google Docs and iPhone. Works with Claude, ChatGPT, Gemini and Copilot.</p>
-      <div class="row"><a class="btn dark" href="#install">How to install</a><a class="btn" href="REPO_URL">Margins on GitHub</a></div>
+      <div class="row"><a class="btn dark" href="#use">Use it in your browser</a><a class="btn" href="#install">How to install</a><a class="btn" href="REPO_URL">Margins on GitHub</a></div>
+    </section>
+  </main>
+
+  <!-- ================= USE IT ================= -->
+  <main id="use" hidden>
+    <header>
+      <h1>Use Margins right here.</h1>
+      <p class="lede">Paste a note, mark what's private, and send the rest to your AI. Then paste the answer back and keep the parts you want. <span>Nothing to install. Everything stays in this browser.</span></p>
+    </header>
+
+    <section aria-labelledby="u1">
+      <div class="head"><div class="label" id="u1">1 · Your note</div></div>
+      <div class="markerRow">
+        <label for="uMk"><b>Your marker</b></label>
+        <input id="uMk" value="//">
+        <span class="muted">Everything after it on a line stays here.</span>
+      </div>
+      <div class="demo">
+        <div class="pane">
+          <div class="pane-h"><span class="label">Paste or type your note</span><button id="uClear" class="mini">Clear</button></div>
+          <textarea id="uNote" aria-label="Your note" spellcheck="false" placeholder="Paste a note from anywhere. Put // before anything that's just for you."></textarea>
+        </div>
+        <div class="pane" aria-live="polite">
+          <div class="pane-h"><span class="label">What the AI gets</span><span class="count" id="uCount"></span></div>
+          <div class="sees" id="uSees"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="u2">
+      <div class="head"><div class="label" id="u2">2 · Ask</div></div>
+      <div class="ask">
+        <label for="uQ"><b>Your question</b> <span class="muted">(optional)</span></label>
+        <input id="uQ" class="field" placeholder="What am I missing?">
+        <div class="row" role="group" aria-label="Send to">
+          <button class="to" data-to="claude" aria-pressed="true">Claude</button>
+          <button class="to" data-to="chatgpt" aria-pressed="false">ChatGPT</button>
+          <button class="to" data-to="gemini" aria-pressed="false">Gemini</button>
+          <button class="to" data-to="copilot" aria-pressed="false">Copilot</button>
+        </div>
+        <div class="row"><a class="btn dark" id="uGo" href="https://claude.ai/new" target="_blank" rel="noopener">Copy and open Claude</a><span class="muted" id="uGoMsg"></span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="u3">
+      <div class="head"><div class="label" id="u3">3 · Keep</div><p class="muted">Copy the answer, paste it here, then select the part you want and press Keep.</p></div>
+      <div class="demo">
+        <div class="pane">
+          <div class="pane-h"><span class="label">Paste the answer</span><button id="uKeep" class="mini dark">Keep selection</button></div>
+          <textarea id="uAns" aria-label="The AI's answer" spellcheck="false" placeholder="Paste the answer here."></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-h"><span class="label">Kept</span><button id="uCopyKept" class="mini">Copy all</button></div>
+          <div class="sees kept-list" id="uKept"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="u4">
+      <div class="head"><div class="label" id="u4">What was sent</div><p class="muted">Word for word, newest first. Only in this browser.</p></div>
+      <div id="uLog" class="log"></div>
     </section>
   </main>
 
@@ -494,8 +569,8 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
 <script>
 (function(){
   // ---- tabs (hash: #about, #install, #install-mac etc.) ----
-  var about=document.getElementById("about"), inst=document.getElementById("install");
-  var tA=document.getElementById("t-about"), tI=document.getElementById("t-install");
+  var about=document.getElementById("about"), inst=document.getElementById("install"), use=document.getElementById("use");
+  var tA=document.getElementById("t-about"), tI=document.getElementById("t-install"), tU=document.getElementById("t-use");
   var P=["chrome","mac","win","gdocs","iphone"];
   function pick(p){
     P.forEach(function(k){ document.getElementById("p-"+k).hidden = k!==p; });
@@ -503,11 +578,11 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
   }
   function route(){
     var h=(location.hash||"").slice(1);
-    var isInst=h.indexOf("install")===0;
-    about.hidden=isInst; inst.hidden=!isInst;
-    tA.setAttribute("aria-current", isInst?"false":"page"); tI.setAttribute("aria-current", isInst?"page":"false");
+    var isInst=h.indexOf("install")===0, isUse=h==="use";
+    about.hidden=isInst||isUse; inst.hidden=!isInst; use.hidden=!isUse;
+    tA.setAttribute("aria-current", (isInst||isUse)?"false":"page"); tI.setAttribute("aria-current", isInst?"page":"false"); tU.setAttribute("aria-current", isUse?"page":"false");
     var p=h.split("-")[1]; if(isInst) pick(P.indexOf(p)>=0?p:(document.querySelector(".picker button[aria-pressed=true]")||{dataset:{p:"chrome"}}).dataset.p);
-    if(isInst||h==="about") window.scrollTo(0,0);
+    if(isInst||isUse||h==="about") window.scrollTo(0,0);
   }
   document.querySelectorAll(".picker button").forEach(function(b){ b.addEventListener("click", function(){ location.hash="install-"+b.dataset.p; }); });
   window.addEventListener("hashchange", route); route();
@@ -565,6 +640,85 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
       ]);
     }
     run();
+  })();
+
+  // ---- use it ----
+  (function(){
+    var $=function(id){return document.getElementById(id)};
+    var note=$("uNote"), mk=$("uMk"), sees=$("uSees"), cnt=$("uCount"), q=$("uQ"), go=$("uGo"), goMsg=$("uGoMsg");
+    if(!note) return;
+    var TO={claude:{name:"Claude",url:function(m){return "https://claude.ai/new?q="+encodeURIComponent(m)},prefill:true,base:"https://claude.ai/new"},
+      chatgpt:{name:"ChatGPT",url:function(m){return "https://chatgpt.com/?q="+encodeURIComponent(m)},prefill:true,base:"https://chatgpt.com/"},
+      gemini:{name:"Gemini",prefill:false,base:"https://gemini.google.com/app"},
+      copilot:{name:"Copilot",prefill:false,base:"https://copilot.microsoft.com/"}};
+    var to="claude", MAX=6000;
+    function load(k,d){ try{ var v=localStorage.getItem("margins_use_"+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+    function save(k,v){ try{ localStorage.setItem("margins_use_"+k, JSON.stringify(v)); }catch(e){} }
+    var kept=load("kept",[]), sent=load("sent",[]);
+    note.value=load("note","Japan trip\nHotel in Kyoto, 4 nights // ask Priya about her friend\n// budget is tight this month\nWant: temples, a cooking class");
+    mk.value=load("marker","//");
+    function idx(line,m){ if(!m) return -1; var from=0; while(true){ var i=line.indexOf(m,from); if(i<0) return -1; if(m==="//"&&i>0&&line.charAt(i-1)===":"){from=i+2;continue;} return i; } }
+    function clean(){
+      var m=mk.value.trim(), out=[], hidden=0;
+      note.value.replace(/\r\n?/g,"\n").split("\n").forEach(function(l){ var i=idx(l,m); if(i<0){ out.push(l); return; } hidden++; var k=l.slice(0,i).replace(/\s+$/,""); if(k.trim()) out.push(k); });
+      return {text:out.join("\n").replace(/\n{3,}/g,"\n\n").trim(), hidden:hidden};
+    }
+    function message(){ var c=clean().text, qq=q.value.trim(); return qq? qq+"\n\nMy notes:\n"+c : "Here are my notes:\n"+c; }
+    function render(){
+      var c=clean(); sees.textContent=c.text||"Nothing to send yet.";
+      sees.style.whiteSpace="pre-wrap"; sees.style.paddingLeft="14px";
+      cnt.textContent=c.hidden? c.hidden+(c.hidden===1?" part kept here":" parts kept here") : "Nothing hidden";
+      var t=TO[to], m=message(), pre=t.prefill&&m.length<=MAX;
+      go.href=pre? t.url(m) : t.base; go.textContent="Copy and open "+t.name;
+      goMsg.textContent=pre? "" : "The message is copied. Paste it into "+t.name+".";
+      save("note",note.value); save("marker",mk.value);
+    }
+    function copy(text){
+      var ok=false, ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+      try{ ok=document.execCommand("copy"); }catch(e){} document.body.removeChild(ta);
+      if(!ok&&navigator.clipboard){ try{ navigator.clipboard.writeText(text).catch(function(){}); }catch(e){} }
+    }
+    go.addEventListener("click",function(){
+      var m=message(), c=clean(); copy(m);
+      sent.unshift({at:Date.now(),to:TO[to].name,hidden:c.hidden,text:m}); sent=sent.slice(0,20); save("sent",sent); renderLog();
+      goMsg.textContent="Copied. "+(TO[to].prefill&&m.length<=MAX? TO[to].name+" opens with it filled in." : "Paste it into "+TO[to].name+".");
+    });
+    document.querySelectorAll(".to").forEach(function(b){ b.addEventListener("click",function(){ to=b.dataset.to; document.querySelectorAll(".to").forEach(function(x){x.setAttribute("aria-pressed",x===b)}); render(); }); });
+    $("uClear").addEventListener("click",function(){ note.value=""; render(); note.focus(); });
+    [note,mk,q].forEach(function(el){ el.addEventListener("input",render); });
+    function when(ts){ return new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+    function renderKept(){
+      var box=$("uKept"); box.textContent="";
+      if(!kept.length){ var e=document.createElement("div"); e.className="muted"; e.textContent="Nothing kept yet."; box.appendChild(e); return; }
+      kept.forEach(function(k,i){
+        var d=document.createElement("div"); d.className="kept-item";
+        var meta=document.createElement("div"); meta.className="meta"; meta.textContent="AI · "+when(k.at)+(k.q?" · "+k.q:"");
+        var t=document.createElement("div"); t.textContent=k.text; t.style.whiteSpace="pre-wrap";
+        var del=document.createElement("button"); del.className="mini"; del.textContent="Remove"; del.style.justifySelf="start";
+        del.addEventListener("click",function(){ kept.splice(i,1); save("kept",kept); renderKept(); });
+        d.appendChild(meta); d.appendChild(t); d.appendChild(del); box.appendChild(d);
+      });
+    }
+    $("uKeep").addEventListener("click",function(){
+      var a=$("uAns"), t=a.value.slice(a.selectionStart,a.selectionEnd).trim();
+      if(!t){ t=a.value.trim(); if(!t) return; }
+      kept.unshift({at:Date.now(),q:q.value.trim(),text:t}); save("kept",kept); renderKept();
+    });
+    $("uCopyKept").addEventListener("click",function(){
+      var b=$("uCopyKept");
+      copy(kept.map(function(k){ return "AI · "+when(k.at)+(k.q?" · "+k.q:"")+"\n"+k.text; }).join("\n\n"));
+      b.textContent="Copied"; setTimeout(function(){ b.textContent="Copy all"; },1500);
+    });
+    function renderLog(){
+      var box=$("uLog"); box.textContent="";
+      if(!sent.length){ var e=document.createElement("div"); e.className="muted"; e.textContent="Nothing sent yet."; box.appendChild(e); return; }
+      sent.forEach(function(s){
+        var d=document.createElement("div"); d.className="log-item";
+        var meta=document.createElement("div"); meta.className="meta"; meta.textContent=when(s.at)+" · to "+s.to+" · "+s.hidden+" kept here";
+        var pre=document.createElement("pre"); pre.textContent=s.text; d.appendChild(meta); d.appendChild(pre); box.appendChild(d);
+      });
+    }
+    render(); renderKept(); renderLog();
   })();
 
   // ---- demo ----
