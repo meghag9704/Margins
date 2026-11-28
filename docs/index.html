@@ -43,23 +43,16 @@ a{color:var(--ink)}
 .tabs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 header{padding-block:40px 28px;display:grid;gap:16px}
-.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-@media (max-width:900px){.hero{grid-template-columns:1fr;gap:28px}}
-.hero-txt{display:grid;gap:16px;align-content:start}
-.paper{margin:0;border:1px solid var(--ink);border-radius:6px;background:var(--paper);display:grid}
-.paper-h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule)}
-.paper-body{position:relative;padding:16px 16px 14px;font-size:18px;line-height:1.9}
-.ink{position:absolute;inset:0;pointer-events:none}
-.ink svg{position:absolute;overflow:visible}
-.seg{position:relative;cursor:pointer;border-radius:2px}
-.seg:hover{background:var(--tint)}
-.seg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.ink path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.seg.x{color:var(--quiet)}
-@media (prefers-reduced-motion:no-preference){.ink path.new{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:scratch .55s ease-out forwards;animation-delay:var(--d,0s)}}
-@keyframes scratch{to{stroke-dashoffset:0}}
-.paper-out{border-top:1px solid var(--rule);padding:12px 16px 14px;display:grid;gap:4px;background:var(--tint);border-radius:0 0 6px 6px}
-.paper-out p{font-size:15px;white-space:pre-line}
+.hero-txt{display:grid;gap:16px;align-content:start;max-width:900px}
+.typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;min-height:1.5em;padding:6px 0 10px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:baseline;max-width:900px}
+.typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width .7s ease .5s,color .3s,opacity .7s ease .5s}
+.typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
+.typeline .priv b{background:var(--mark);font-weight:700;padding:0 2px;border-radius:2px}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);margin-left:2px;align-self:center;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tag{margin-left:14px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);opacity:0;transition:opacity .4s}
+.tag.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}.typeline .priv{transition:none}}
 .lede{font-size:19px;margin:0;max-width:46em}
 .lede span{color:var(--quiet)}
 section{padding-block:40px;border-top:1px solid var(--rule);display:grid;gap:24px}
@@ -196,17 +189,15 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
 
   <!-- ================= ABOUT ================= -->
   <main id="about">
-    <header class="hero">
+    <header>
       <div class="hero-txt">
         <h1>Decide what the AI sees from your notes.</h1>
+        <div class="typeline" aria-label="Example: you type a note, add // before the private part, and the AI only gets the part before it.">
+          <span id="tlKeep"></span><span id="tlPriv" class="priv"></span><span class="caret" aria-hidden="true"></span><span id="tlTag" class="tag" aria-hidden="true">what the AI gets</span>
+        </div>
         <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see.</p>
         <p class="lede">Margins is a filter for your notes and documents. It shares only the parts you choose, and it works inside the apps you already use. <span>No new app, no account, nothing stored on our end.</span></p>
       </div>
-      <figure class="paper" aria-label="A note with private parts scratched out">
-        <div class="paper-h"><span class="label" style="color:var(--ink)">Thursday</span><span class="count">Tap a phrase to scratch it out</span></div>
-        <div id="heroNote" class="paper-body"></div>
-        <div class="paper-out"><span class="label">The AI gets</span><p id="heroOut"></p></div>
-      </figure>
     </header>
 
     <section aria-labelledby="try">
@@ -577,64 +568,37 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     });
   });
 
-  // ---- hero: a note with scratched-out parts ----
+  // ---- hero: a line gets typed, a // part is added, then it's left out ----
   (function(){
-    var LINES=[
-      [["Call with Dana about the launch",0]],
-      [["She wants the deck by Friday",0],[" and I'm already behind",1]],
-      [["I think I'm underpaid for this project",1]],
-      [["Open with the user quote, cut slide 6",0]],
-      [["Ask Ravi for the numbers",0],[" he still owes me lunch",1]]
+    var keep=document.getElementById("tlKeep"), priv=document.getElementById("tlPriv"), tag=document.getElementById("tlTag");
+    if(!keep) return;
+    var EX=[
+      ["Hotel in Kyoto, 4 nights","ask Priya about the cost"],
+      ["Deck due Friday, open with the user quote","I'm behind and stressed"],
+      ["Email the landlord about the leak","third time this year"]
     ];
-    var box=document.getElementById("heroNote"), out=document.getElementById("heroOut");
-    if(!box) return;
-    var ink=document.createElement("div"); ink.className="ink"; ink.setAttribute("aria-hidden","true");
-    var NS="http://www.w3.org/2000/svg";
-    function rng(seed){ return function(){ seed=(seed*9301+49297)%233280; return seed/233280; }; }
-    // A hand scratch: tight back-and-forth loops across the words.
-    function scribble(w,h,r){
-      var mid=h/2, amp=h*0.28, x=2, d="M"+x+" "+(mid+(r()-.5)*4).toFixed(1), up=true;
-      while(x<w-2){ x=Math.min(w-2,x+4+r()*3.5); d+=" L"+x.toFixed(1)+" "+(mid+(up?-amp:amp)+(r()-.5)*3).toFixed(1); up=!up; }
-      return d;
+    function setPriv(t){ priv.innerHTML=""; if(t==null) return; var b=document.createElement("b"); b.textContent="//"; priv.appendChild(document.createTextNode(" ")); priv.appendChild(b); priv.appendChild(document.createTextNode(" "+t)); }
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
+      keep.textContent=EX[0][0]; setPriv(EX[0][1]); priv.classList.add("gone"); tag.classList.add("on"); return;
     }
-    function draw(fresh){
-      ink.textContent="";
-      var base=box.getBoundingClientRect(), k=0;
-      box.querySelectorAll(".seg.x").forEach(function(s,si){
-        [].forEach.call(s.getClientRects(),function(rc){
-          var w=rc.width, h=rc.height; if(w<4) return;
-          var svg=document.createElementNS(NS,"svg"), p=document.createElementNS(NS,"path");
-          svg.setAttribute("width",w+6); svg.setAttribute("height",h);
-          svg.style.left=(rc.left-base.left-3)+"px"; svg.style.top=(rc.top-base.top)+"px";
-          p.setAttribute("d",scribble(w+6,h,rng(Number(s.dataset.i)*31+k+3)));
-          if(fresh.indexOf(s)>=0){ p.classList.add("new"); p.style.setProperty("--len",Math.ceil(w*2.6+40)); p.style.setProperty("--d",(fresh.length>1?fresh.indexOf(s)*0.35:0)+"s"); }
-          svg.appendChild(p); ink.appendChild(svg); k++;
-        });
+    var i=0;
+    function type(el,text,ms,done){ var n=0; (function step(){ el.textContent=text.slice(0,++n); if(n<text.length) setTimeout(step,ms); else done(); })(); }
+    function run(){
+      var ex=EX[i++%EX.length];
+      keep.textContent=""; setPriv(null); priv.classList.remove("gone"); tag.classList.remove("on");
+      type(keep,ex[0],45,function(){
+        setTimeout(function(){
+          // type the private part after the marker
+          var full=ex[1], n=0; setPriv("");
+          var tail=priv.lastChild;
+          (function step(){ tail.nodeValue=" "+full.slice(0,++n); if(n<full.length) setTimeout(step,45); else after(); })();
+        },500);
       });
+      function after(){
+        setTimeout(function(){ priv.classList.add("gone"); setTimeout(function(){ tag.classList.add("on"); },1100); setTimeout(run,3600); },900);
+      }
     }
-    function update(){
-      out.textContent=[].map.call(box.querySelectorAll(".nl"),function(line){
-        return [].filter.call(line.children,function(s){return !s.classList.contains("x")}).map(function(s){return s.dataset.t}).join("").trim();
-      }).filter(Boolean).join("\n") || "Nothing.";
-    }
-    var i=0, first=[];
-    LINES.forEach(function(line){
-      var row=document.createElement("div"); row.className="nl";
-      line.forEach(function(seg){
-        var s=document.createElement("span"); s.className="seg"; s.textContent=seg[0]; s.dataset.t=seg[0]; s.dataset.i=i++;
-        s.tabIndex=0; s.setAttribute("role","button"); s.setAttribute("aria-pressed",seg[1]?"true":"false");
-        if(seg[1]){ s.classList.add("x"); first.push(s); }
-        s.addEventListener("click",function(){ var on=!s.classList.contains("x"); s.classList.toggle("x",on); s.setAttribute("aria-pressed",on); draw(on?[s]:[]); update(); });
-        s.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); s.click(); } });
-        row.appendChild(s);
-      });
-      box.appendChild(row);
-    });
-    box.appendChild(ink);
-    var rt; window.addEventListener("resize",function(){ clearTimeout(rt); rt=setTimeout(function(){ draw([]); },100); });
-    var go=function(){ requestAnimationFrame(function(){ draw(first); }); };
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(go); else go();
-    update();
+    run();
   })();
 
   // ---- demo ----
