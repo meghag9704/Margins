@@ -71,7 +71,9 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-off
 
 /* demo */
 .markerRow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.markerRow input{font:inherit;font-weight:700;width:120px;border:1px solid var(--ink);border-radius:4px;padding:6px 10px;background:var(--mark)}
+.markerRow input{font:inherit;font-weight:700;width:120px;border:1.5px solid var(--ink);border-radius:4px;padding:6px 10px;background:var(--paper);color:var(--ink);-webkit-text-fill-color:var(--ink)}
+.markerRow input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,textarea{color:var(--ink);background-color:var(--paper)}
 .demo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:720px){.demo{grid-template-columns:1fr}}
 .pane{border:1px solid var(--ink);border-radius:6px;display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:320px}
