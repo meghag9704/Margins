@@ -50,11 +50,26 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .doc-title i{width:11px;height:14px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block}
 .stage{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--quiet);border:1px solid var(--faint);border-radius:999px;padding:3px 10px;transition:background .3s,color .3s}
 .stage.final{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.doc-body{position:relative;min-height:330px}
+.doc-body{position:relative;min-height:380px}
 .view{transition:opacity .5s ease}
 .view.off{opacity:0;pointer-events:none;position:absolute;inset:0}
 .typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px}
-.chatmock{padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.chatmock{padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;height:380px}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;flex:1;min-height:0;overflow:hidden}
+.inputbar{border:1px solid var(--faint);border-radius:12px;padding:8px 10px;display:grid;gap:6px;background:var(--paper)}
+.quote{font-size:13px;border-left:3px solid var(--mark);background:var(--tint);padding:4px 8px;border-radius:3px;color:var(--ink)}
+.inrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+.ph{color:var(--faint)}
+.send{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.callout{position:absolute;z-index:3;max-width:230px;font-size:13px;line-height:1.35;font-weight:700;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(4px);pointer-events:none}
+.callout.shown{opacity:1;transform:none}
+.callout::before{content:"";position:absolute;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
+.callout.below::before{top:-4px;left:16px}
+.callout.above::before{bottom:-4px;left:16px}
+.callout.end::before{left:auto;right:16px}
+.callout.right::before{left:-4px;top:calc(50% - 5px)}
+.callout.dock::before{display:none}
+.callout.dock{max-width:calc(100% - 24px)}
 .bub{max-width:78%;padding:10px 14px;border-radius:14px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;white-space:pre-line}
 .bub.shown{opacity:1;transform:none}
 .bub.me{align-self:flex-end;background:var(--tint)}
@@ -243,7 +258,8 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
           <div class="doc-bar"><span class="doc-title" id="tlTitle"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
           <div class="doc-body">
             <div class="typeline view" id="tlBox"></div>
-            <div class="chatmock view off" id="tlChat"></div>
+            <div class="chatmock view off" id="tlChatWrap"><div class="msgs" id="tlChat"></div><div class="inputbar"><div class="quote" id="tlQuote" hidden></div><div class="inrow"><span id="tlInput" class="ph">Reply…</span><span class="send" aria-hidden="true">↑</span></div></div></div>
+            <div class="callout" id="tlCall" aria-hidden="true"></div>
           </div>
         </div>
         <p class="lede">Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. And when AI gives you something useful, easily add it back to your notes for reference.</p>
@@ -617,61 +633,81 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
 
   // ---- hero: the whole cycle — note, hide, send, answer, keep, back in the note ----
   (function(){
-    var box=document.getElementById("tlBox"), chat=document.getElementById("tlChat"), stage=document.getElementById("tlStage"), title=document.getElementById("tlTitle");
+    var box=document.getElementById("tlBox"), wrap=document.getElementById("tlChatWrap"), chat=document.getElementById("tlChat"), stage=document.getElementById("tlStage"), title=document.getElementById("tlTitle");
+    var quote=document.getElementById("tlQuote"), input=document.getElementById("tlInput"), call=document.getElementById("tlCall"), body=box&&box.parentNode;
     if(!box) return;
     function setStage(t,fin){ stage.textContent=t; stage.classList.toggle("final",!!fin); }
     function setTitle(t){ title.innerHTML='<i></i>'; title.appendChild(document.createTextNode(t)); }
-    function show(v){ box.classList.toggle("off",v!=="note"); chat.classList.toggle("off",v!=="chat"); }
+    function show(v){ box.classList.toggle("off",v!=="note"); wrap.classList.toggle("off",v!=="chat"); }
+    function annotate(target,text,where){
+      call.classList.remove("shown"); if(!target){ return; }
+      setTimeout(function(){
+        call.textContent=text; var br=body.getBoundingClientRect(), tr=target.getBoundingClientRect();
+        var cw=call.offsetWidth, ch=call.offsetHeight, left, top, cls;
+        if(br.width<560){ left=12; top= wrap.classList.contains("off") ? br.height-ch-14 : 12; cls="dock"; }
+        else if(where==="right"&&tr.right-br.left+cw+24<br.width){ left=tr.right-br.left+14; top=tr.top-br.top+(tr.height-ch)/2; cls="right"; }
+        else if(where==="aboveRight"){ left=tr.right-br.left-cw; top=tr.top-br.top-ch-10; cls="above end"; }
+        else if(where==="above"){ left=tr.left-br.left; top=tr.top-br.top-ch-10; cls="above"; }
+        else { left=tr.left-br.left; top=tr.bottom-br.top+10; cls="below"; }
+        left=Math.max(8,Math.min(left, br.width-cw-8));
+        call.className="callout "+cls; call.style.left=left+"px"; call.style.top=top+"px";
+        requestAnimationFrame(function(){ call.classList.add("shown"); });
+      },120);
+    }
     var LINES=[["Hotel in Kyoto, 4 nights",""],["Flights land March 3"," ask Priya to pick me up"],["","budget is tight because of rent"]];
     var KEEP="Book the ryokan early, it fills up a month out.";
     var caret=document.createElement("span"); caret.className="caret"; caret.setAttribute("aria-hidden","true");
     var rows=[];
     function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-    function build(){
-      box.textContent=""; rows=LINES.map(function(){ var r=el("div","tl"), k=el("span"), p=el("span","priv"); r.appendChild(k); r.appendChild(p); box.appendChild(r); return {r:r,k:k,p:p}; });
-    }
+    function build(){ box.textContent=""; rows=LINES.map(function(){ var r=el("div","tl"), k=el("span"), p=el("span","priv"); r.appendChild(k); r.appendChild(p); box.appendChild(r); return {r:r,k:k,p:p}; }); }
     function privText(i){ var p=rows[i].p; p.textContent=""; var b=el("b",null,"//"); p.appendChild(document.createTextNode(LINES[i][0]?" ":"")); p.appendChild(b); var t=document.createTextNode(""); p.appendChild(t); return t; }
     function keptLine(){ var r=el("div","tl kept-line"); r.appendChild(el("span","ai-tag","AI")); r.appendChild(el("span","hl",KEEP)); return r; }
-    function finalState(){
+    function bubble(cls,who,text){ var b=el("div","bub "+cls); b.appendChild(el("span","who",who)); if(text!=null) b.appendChild(document.createTextNode(text)); chat.appendChild(b); setTimeout(function(){ b.classList.add("shown"); },60); return b; }
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
       build(); LINES.forEach(function(l,i){ rows[i].k.textContent=l[0]; if(!l[0]) rows[i].r.classList.add("gone"); });
-      box.appendChild(keptLine()); setStage("Your note, after",true); show("note");
+      box.appendChild(keptLine()); setStage("Your note, after",true); show("note"); return;
     }
-    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ finalState(); return; }
     var MS=80;
     function type(node,text,done,prop){ var n=0; (function step(){ var v=text.slice(0,++n); if(prop) node[prop]=v; else node.nodeValue=v; if(n<text.length) setTimeout(step,MS); else done(); })(); }
     function seq(fns){ var i=0; (function next(){ if(i<fns.length) fns[i++](next); })(); }
     function wait(ms){ return function(next){ setTimeout(next,ms); }; }
-    var ans, sel, kb;
+    var ans, sel;
     function run(){
-      build(); chat.textContent=""; show("note"); setTitle("Trip notes"); setStage("1 · You type a note");
+      build(); chat.textContent=""; quote.hidden=true; input.textContent="Reply…"; input.className="ph"; annotate(null);
+      show("note"); setTitle("Trip notes"); setStage("1 · You type a note");
       seq([
         function(next){ rows[0].r.appendChild(caret); type(rows[0].k,LINES[0][0],next,"textContent"); }, wait(400),
         function(next){ rows[1].r.appendChild(caret); type(rows[1].k,LINES[1][0],next,"textContent"); }, wait(700),
-        function(next){ setStage("2 · You mark private parts with //"); type(privText(1)," "+LINES[1][1].trim(),next); }, wait(400),
-        function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1400),
-        function(next){ setStage("3 · They drop out",true); caret.remove(); rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); next(); },
+        function(next){ setStage("2 · You mark private parts"); type(privText(1)," "+LINES[1][1].trim(),next); },
+        function(next){ annotate(rows[1].p,"// means just for you","right"); next(); }, wait(500),
+        function(next){ rows[2].r.appendChild(caret); type(privText(2)," "+LINES[2][1],next); }, wait(1500),
+        function(next){ setStage("3 · They drop out",true); caret.remove(); annotate(null); rows[1].p.classList.add("gone"); rows[2].p.classList.add("gone"); rows[2].r.classList.add("gone"); setTimeout(next,2300); },
+        function(next){ annotate(rows[1].k,"Only this goes to AI","right"); next(); }, wait(2600),
+        // chat
+        function(next){ annotate(null); show("chat"); setTitle("Your AI chat"); setStage("4 · You ask, with the clean note");
+          var me=bubble("me","You","What am I missing?\n\nHotel in Kyoto, 4 nights\nFlights land March 3");
+          setTimeout(function(){ annotate(me,"No // parts. They never left your device.","below"); next(); },500); },
         wait(3000),
-        // to the chat
-        function(next){ show("chat"); setTitle("Your AI chat"); setStage("4 · You send the rest");
-          var me=el("div","bub me"); me.appendChild(el("span","who","You")); me.appendChild(document.createTextNode("What am I missing?\n\nHotel in Kyoto, 4 nights\nFlights land March 3"));
-          chat.appendChild(me); setTimeout(function(){ me.classList.add("shown"); },60); next(); },
-        wait(2400),
-        function(next){ setStage("5 · It answers");
-          ans=el("div","bub ai"); ans.appendChild(el("span","who","AI")); var d=el("span","dots"); d.innerHTML="<i></i><i></i><i></i>"; ans.appendChild(d);
-          chat.appendChild(ans); setTimeout(function(){ ans.classList.add("shown"); },60);
-          setTimeout(function(){ ans.removeChild(d); ans.appendChild(document.createTextNode("Looks good so far. Two things: "));
-            sel=el("span","sel",KEEP); ans.appendChild(sel); ans.appendChild(document.createTextNode(" Also check the train from the airport."));
-            kb=el("span","keepbtn","Keep"); next(); },1400); },
-        wait(2200),
-        function(next){ setStage("6 · You highlight it and press Keep",true); sel.classList.add("on"); setTimeout(function(){ sel.parentNode.insertBefore(kb, sel.nextSibling); setTimeout(function(){ kb.classList.add("shown"); },50); },1300); setTimeout(function(){ kb.classList.add("press"); next(); },2600); },
-        wait(900),
+        function(next){ annotate(null); setStage("5 · It answers");
+          ans=bubble("ai","AI",null); var d=el("span","dots"); d.innerHTML="<i></i><i></i><i></i>"; ans.appendChild(d);
+          setTimeout(function(){ ans.removeChild(d); ans.appendChild(document.createTextNode("Looks good so far. Two things: ")); sel=el("span","sel",KEEP); ans.appendChild(sel); ans.appendChild(document.createTextNode(" Also check the train from the airport.")); next(); },1400); },
+        wait(1800),
+        function(next){ setStage("6 · You select the useful part",true); sel.classList.add("on"); annotate(sel,"Select what's worth keeping"); setTimeout(next,2000); },
+        function(next){ quote.textContent="“"+KEEP+"”"; quote.hidden=false; annotate(quote,"It shows up in the chat box","above"); setTimeout(next,2400); },
+        function(next){ setStage("7 · You type keep",true); input.className=""; input.textContent=""; input.appendChild(document.createTextNode("")); input.appendChild(caret);
+          var t=input.firstChild; annotate(wrap.querySelector(".send"),"Type keep and send","aboveRight"); type(t,"keep",function(){ setTimeout(next,900); }); },
+        function(next){ caret.remove(); annotate(null); quote.hidden=true; input.textContent="Reply…"; input.className="ph";
+          var me=bubble("me","You","“Book the ryokan early…”\nkeep"); setTimeout(function(){ var a=bubble("ai","AI","Kept. Added to Trip notes."); next(); },900); },
+        wait(1800),
         // back to the note
-        function(next){ show("note"); setTitle("Trip notes"); setStage("7 · It's back in your note",true);
-          var r=keptLine(); r.style.opacity="0"; r.style.transition="opacity .6s"; box.appendChild(r); setTimeout(function(){ r.style.opacity="1"; },300); next(); },
+        function(next){ show("note"); setTitle("Trip notes"); setStage("8 · It's back in your note",true);
+          var r=keptLine(); r.style.opacity="0"; r.style.transition="opacity .6s"; box.appendChild(r);
+          setTimeout(function(){ r.style.opacity="1"; annotate(r,"Saved with an AI label, for later"); },400); next(); },
         wait(6500), function(){ run(); }
       ]);
     }
     run();
+    window.addEventListener("resize",function(){ call.classList.remove("shown"); });
   })();
 
   // ---- use it ----
