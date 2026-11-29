@@ -1,10 +1,17 @@
 # Margins
 
-Decide what an AI sees from your notes.
+Hide what AI shouldn't see. Keep what it gets right.
 
-Mark the private parts of your notes in your own way: `//`, a highlight color, red text, whatever you already use. Margins strips them out on your own computer before Claude (or ChatGPT, Gemini, Copilot) sees anything. Afterwards, keep the useful parts of the answer back in your notes, and check exactly what was sent.
+Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. And when AI gives you something useful, easily add it back to your notes for reference.
 
-There's no account, no server and no API key. You keep using your AI assistant the way you already do.
+Margins is a filter between your notes and AI, both ways:
+
+1. **Hide what you don't want AI to see.** Put `//` (or your own marker) in front of anything that's just for you. Margins takes it out on your device before Claude, ChatGPT, Gemini or Copilot sees the note.
+2. **Keep what AI gets right.** Save only the parts of a response you want, back into your notes, labeled as AI.
+
+No new app, no account, nothing stored on our end. Free and open source.
+
+**Try it without installing anything:** open the website's **Use it** tab (link in the About box on the right of this page).
 
 **Status: public beta, December 2026.** It works, but expect rough edges. Please [tell us what breaks](../../issues/new/choose).
 
@@ -21,6 +28,7 @@ There's no account, no server and no API key. You keep using your AI assistant t
 
 | You use | Install | Guide |
 | --- | --- | --- |
+| **Any browser**, just trying it out | Nothing. Open the website and go to **Use it** | [docs/index.html](docs/index.html) |
 | **Chrome** (or Edge, Brave, Arc) with Claude, ChatGPT, Gemini or Copilot in the browser. Also the easiest way to use Google Docs: copy and paste | Load unpacked | [browser-extension](browser-extension/README.md) |
 | Claude desktop app on a **Mac**, with Apple Notes, Obsidian or a folder of notes | `connector/install-mac.command` | [connector](connector/README.md) |
 | Claude desktop app on **Windows**, with Obsidian or a folder of notes | `connector/install-windows.bat` | [connector](connector/README.md) |

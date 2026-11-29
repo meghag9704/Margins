@@ -4,12 +4,13 @@ Thanks for trying Margins. This takes about 15 minutes to set up and a week of n
 
 ## What it is
 
-Margins lets you decide what an AI sees from your notes. You mark the private parts your own way. Margins removes them on your computer before the AI sees anything. Then you can keep the useful parts of the answer back in your notes.
+Don't want to share everything in a doc with AI? Mark it up or scratch it out, and the AI only sees what you want it to see. And when AI gives you something useful, you can add just that part back to your notes.
 
 ## 1. Pick one setup
 
 | You mostly use | Do this |
 | --- | --- |
+| Just want to try it first, no install | The **Use it** tab on the Margins website |
 | Claude, ChatGPT, Gemini or Copilot in Chrome (including notes from Google Docs) | [Chrome setup](browser-extension/README.md) |
 | Claude desktop app on a Mac, with Apple Notes, Obsidian or a folder of notes | [Mac setup](connector/README.md) |
 | Claude desktop app on Windows, with Obsidian or a folder of notes | [Windows setup](connector/README.md) |
@@ -47,7 +48,7 @@ Use it at least **three times** with real notes. Don't use test notes for this p
 
 ## 5. Tell us how it went
 
-Fill in the [feedback form](../../issues/new/choose) once, at the end of the week. It asks:
+At the end of the week, reply to Megha's message or fill in the [feedback form](../../issues/new/choose) (needs a free GitHub account). It asks:
 
 1. Which setup did you use?
 2. What kinds of things did you hide? Tell us the kind of thing and why, not the content itself.
