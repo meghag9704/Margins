@@ -50,11 +50,19 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .doc-title i{width:11px;height:14px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block}
 .stage{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--quiet);border:1px solid var(--faint);border-radius:999px;padding:3px 10px;transition:background .3s,color .3s}
 .stage.final{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.doc-body{position:relative;min-height:380px}
-.view{transition:opacity .5s ease}
-.view.off{opacity:0;pointer-events:none;position:absolute;inset:0}
+.scene{max-width:900px;display:grid;gap:10px}
+.scene-top{display:flex}
+.scene-stage{position:relative;height:470px}
+.win{position:absolute;box-shadow:0 12px 32px rgba(0,0,0,.10);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.note-win{left:0;top:0;width:72%;height:330px;z-index:2}
+.chat-win{right:0;top:64px;width:70%;height:400px;z-index:1;opacity:0;transform:translate(60px,40px) scale(.96);display:flex;flex-direction:column}
+.chat-win.shown{opacity:1;transform:none}
+.chat-win.front{z-index:3}
+.note-win.dim,.chat-win.shown.dim{opacity:.6;transform:scale(.985)}
+.doc-title i.round{border-radius:50%;width:13px;height:13px}
+@media (max-width:640px){.note-win{width:92%;height:300px}.chat-win{width:92%;top:56px;height:400px}.scene-stage{height:470px}}
 .typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px}
-.chatmock{padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;height:380px}
+.chatmock{padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;flex:1;min-height:0}
 .msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;flex:1;min-height:0;overflow:hidden}
 .inputbar{border:1px solid var(--faint);border-radius:12px;padding:8px 10px;display:grid;gap:6px;background:var(--paper)}
 .quote{font-size:13px;border-left:3px solid var(--mark);background:var(--tint);padding:4px 8px;border-radius:3px;color:var(--ink)}
@@ -254,11 +262,17 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     <header>
       <div class="hero-txt">
         <h1>Hide what AI shouldn't see. Keep what it gets right.</h1>
-        <div class="doc" role="img" aria-label="The whole cycle: you type a note and mark private parts with //. Those parts drop out. The rest goes to your AI with your question. You highlight a useful part of the answer and press Keep, and it lands back in your note, labeled AI.">
-          <div class="doc-bar"><span class="doc-title" id="tlTitle"><i></i>Trip notes</span><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
-          <div class="doc-body">
-            <div class="typeline view" id="tlBox"></div>
-            <div class="chatmock view off" id="tlChatWrap"><div class="msgs" id="tlChat"></div><div class="inputbar"><div class="quote" id="tlQuote" hidden></div><div class="inrow"><span id="tlInput" class="ph">Reply…</span><span class="send" aria-hidden="true">↑</span></div></div></div>
+        <div class="scene" role="img" aria-label="The whole cycle: you type a note and mark private parts with //. Those parts drop out. The rest goes to your AI chat with your question. You select a useful part of the answer, type keep, and it lands back in your note, labeled AI.">
+          <div class="scene-top"><span class="stage" id="tlStage" aria-hidden="true">1 · You type a note</span></div>
+          <div class="scene-stage" id="tlScene">
+            <div class="doc win note-win" id="tlNoteWin">
+              <div class="doc-bar"><span class="doc-title"><i></i>Trip notes</span></div>
+              <div class="typeline" id="tlBox"></div>
+            </div>
+            <div class="doc win chat-win" id="tlChatWin">
+              <div class="doc-bar"><span class="doc-title"><i class="round"></i>Your AI chat</span></div>
+              <div class="chatmock" id="tlChatWrap"><div class="msgs" id="tlChat"></div><div class="inputbar"><div class="quote" id="tlQuote" hidden></div><div class="inrow"><span id="tlInput" class="ph">Reply…</span><span class="send" aria-hidden="true">↑</span></div></div></div>
+            </div>
             <div class="callout" id="tlCall" aria-hidden="true"></div>
           </div>
         </div>
@@ -633,18 +647,24 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
 
   // ---- hero: the whole cycle — note, hide, send, answer, keep, back in the note ----
   (function(){
-    var box=document.getElementById("tlBox"), wrap=document.getElementById("tlChatWrap"), chat=document.getElementById("tlChat"), stage=document.getElementById("tlStage"), title=document.getElementById("tlTitle");
-    var quote=document.getElementById("tlQuote"), input=document.getElementById("tlInput"), call=document.getElementById("tlCall"), body=box&&box.parentNode;
+    var box=document.getElementById("tlBox"), wrap=document.getElementById("tlChatWrap"), chat=document.getElementById("tlChat"), stage=document.getElementById("tlStage"), noteWin=document.getElementById("tlNoteWin"), chatWin=document.getElementById("tlChatWin");
+    var quote=document.getElementById("tlQuote"), input=document.getElementById("tlInput"), call=document.getElementById("tlCall"), body=document.getElementById("tlScene");
     if(!box) return;
     function setStage(t,fin){ stage.textContent=t; stage.classList.toggle("final",!!fin); }
-    function setTitle(t){ title.innerHTML='<i></i>'; title.appendChild(document.createTextNode(t)); }
-    function show(v){ box.classList.toggle("off",v!=="note"); wrap.classList.toggle("off",v!=="chat"); }
+    function setTitle(){}
+    function show(v){
+      if(v==="reset"){ chatWin.classList.remove("shown","front","dim"); noteWin.classList.remove("dim"); return; }
+      var chatFront=v==="chat";
+      if(chatFront) chatWin.classList.add("shown");
+      chatWin.classList.toggle("front",chatFront); chatWin.classList.toggle("dim",!chatFront&&chatWin.classList.contains("shown"));
+      noteWin.classList.toggle("dim",chatFront);
+    }
     function annotate(target,text,where){
       call.classList.remove("shown"); if(!target){ return; }
       setTimeout(function(){
         call.textContent=text; var br=body.getBoundingClientRect(), tr=target.getBoundingClientRect();
         var cw=call.offsetWidth, ch=call.offsetHeight, left, top, cls;
-        if(br.width<560){ left=12; top= wrap.classList.contains("off") ? br.height-ch-14 : 12; cls="dock"; }
+        if(br.width<560){ left=12; top= chatWin.classList.contains("front") ? 12 : br.height-ch-14; cls="dock"; }
         else if(where==="right"&&tr.right-br.left+cw+24<br.width){ left=tr.right-br.left+14; top=tr.top-br.top+(tr.height-ch)/2; cls="right"; }
         else if(where==="aboveRight"){ left=tr.right-br.left-cw; top=tr.top-br.top-ch-10; cls="above end"; }
         else if(where==="above"){ left=tr.left-br.left; top=tr.top-br.top-ch-10; cls="above"; }
@@ -674,7 +694,7 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     var ans, sel;
     function run(){
       build(); chat.textContent=""; quote.hidden=true; input.textContent="Reply…"; input.className="ph"; annotate(null);
-      show("note"); setTitle("Trip notes"); setStage("1 · You type a note");
+      show("reset"); setTitle("Trip notes"); setStage("1 · You type a note");
       seq([
         function(next){ rows[0].r.appendChild(caret); type(rows[0].k,LINES[0][0],next,"textContent"); }, wait(400),
         function(next){ rows[1].r.appendChild(caret); type(rows[1].k,LINES[1][0],next,"textContent"); }, wait(700),
