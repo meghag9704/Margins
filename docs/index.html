@@ -54,23 +54,25 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .scene{max-width:900px;display:grid;gap:10px}
 .scene-top{display:flex}
 .scene-stage{position:relative;height:470px}
-.win{position:absolute;box-shadow:0 12px 32px rgba(0,0,0,.10);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.win{position:absolute;box-shadow:0 12px 32px rgba(0,0,0,.10);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .note-win{left:0;top:0;width:72%;height:330px;z-index:2}
 .chat-win{right:0;top:64px;width:70%;height:400px;z-index:1;opacity:0;transform:translate(60px,40px) scale(.96);display:flex;flex-direction:column}
 .chat-win.shown{opacity:1;transform:none}
 .chat-win.front{z-index:3}
-.note-win.dim,.chat-win.shown.dim{opacity:.6;transform:scale(.985)}
+.note-win.dim,.chat-win.shown.dim{transform:scale(.97);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.win > *{transition:opacity .3s}
+.win.dim > :not(.doc-bar){opacity:.4}
 .doc-title i.round{border-radius:50%;width:13px;height:13px}
 @media (max-width:640px){.note-win{width:92%;height:300px}.chat-win{width:92%;top:56px;height:400px}.scene-stage{height:470px}}
 .typeline{font-size:clamp(17px,2.3vw,23px);line-height:1.5;padding:18px 20px 22px}
 .chatmock{padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;flex:1;min-height:0}
-.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;flex:1;min-height:0;overflow:hidden}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 48px);mask-image:linear-gradient(to bottom,transparent 0,#000 48px)}
 .inputbar{border:1px solid var(--faint);border-radius:12px;padding:8px 10px;display:grid;gap:6px;background:var(--paper)}
 .quote{font-size:13px;border-left:3px solid var(--mark);background:var(--tint);padding:4px 8px;border-radius:3px;color:var(--ink)}
 .inrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
 .ph{color:var(--faint)}
 .send{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-.callout{position:absolute;z-index:3;max-width:230px;font-size:13px;line-height:1.35;font-weight:700;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(4px);pointer-events:none}
+.callout{position:absolute;z-index:4;max-width:230px;font-size:13px;line-height:1.35;font-weight:700;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;transform:translateY(4px);pointer-events:none}
 .callout.shown{opacity:1;transform:none}
 .callout::before{content:"";position:absolute;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
 .callout.below::before{top:-4px;left:16px}
@@ -90,11 +92,12 @@ header{padding-block:40px 28px;display:grid;gap:16px}
 .keepbtn.shown{opacity:1}
 .keepbtn.press{background:var(--ink);color:var(--paper)}
 .dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-.tl{display:flex;flex-wrap:wrap;align-items:baseline;min-height:1.5em;max-height:3.2em;overflow:hidden;transition:max-height 1.3s ease .9s,min-height 1.3s ease .9s,opacity 1.3s ease .9s}
+.tl{display:flex;flex-wrap:wrap;align-items:baseline;min-height:1.5em;max-height:3.2em;overflow:hidden;transition:opacity .5s ease .7s,max-height .5s ease 1.2s,min-height .5s ease 1.2s}
 .tl.gone{max-height:0;min-height:0;opacity:0}
-.kept-line{align-items:center;gap:10px;max-height:none}
+.kept-line{align-items:flex-start;flex-wrap:nowrap;gap:10px;max-height:none}
+.kept-line .ai-tag{flex:none;margin-top:.25em}
 .ai-tag{font-size:12px;font-weight:700;letter-spacing:.06em;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;line-height:1.4}
-.typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:max-width 1.3s ease .9s,color .5s,opacity 1.3s ease .9s}
+.typeline .priv{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;max-width:40em;transition:opacity .5s ease .7s,max-width .5s ease 1.2s,color .4s}
 .typeline .priv.gone{color:var(--faint);text-decoration:line-through;max-width:0;opacity:0}
 .typeline .priv b{background:var(--mark);font-weight:700;padding:0 2px;border-radius:2px}
 .caret{display:inline-block;width:2px;height:1.1em;background:var(--ink);margin-left:2px;align-self:center;animation:blink 1s steps(1) infinite}
@@ -672,9 +675,12 @@ footer{padding-block:32px 56px;border-top:1px solid var(--rule);font-size:14px;c
     function annotate(target,text,where){
       call.classList.remove("shown"); if(!target){ return; }
       setTimeout(function(){
-        call.textContent=text; var br=body.getBoundingClientRect(), tr=target.getBoundingClientRect();
+        call.textContent=text; var B=body.getBoundingClientRect(), T=target.getBoundingClientRect(), S=(B.width/body.offsetWidth)||1; var br={left:B.left/S,top:B.top/S,width:B.width/S,height:B.height/S}, tr={left:T.left/S,top:T.top/S,right:T.right/S,bottom:T.bottom/S,width:T.width/S,height:T.height/S};
         var cw=call.offsetWidth, ch=call.offsetHeight, left, top, cls;
-        if(br.width<560){ left=12; top= chatWin.classList.contains("front") ? 12 : br.height-ch-14; cls="dock"; }
+        if(br.width<560){ var R=function(el){ var x=el.getBoundingClientRect(); return {top:x.top/S-br.top, bottom:x.bottom/S-br.top, left:x.left/S-br.left}; };
+          if(chatWin.classList.contains("front")){ var c=R(chatWin); top=c.top+46; left=c.left+12; }
+          else { var last=box.lastElementChild; while(last&&last.classList.contains("gone")) last=last.previousElementSibling; top=(last?R(last).bottom:60)+14; left=R(noteWin).left+16; }
+          cls="dock"; }
         else if(where==="right"&&tr.right-br.left+cw+24<br.width){ left=tr.right-br.left+14; top=tr.top-br.top+(tr.height-ch)/2; cls="right"; }
         else if(where==="aboveRight"){ left=tr.right-br.left-cw; top=tr.top-br.top-ch-10; cls="above end"; }
         else if(where==="above"){ left=tr.left-br.left; top=tr.top-br.top-ch-10; cls="above"; }
